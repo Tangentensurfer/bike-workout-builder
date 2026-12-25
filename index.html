@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rad-Workout-Builder</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#111418">
+<style>
+:root{color-scheme:dark;--bg:#111418;--card:#1b2027;--fg:#e8ebef;--mut:#98a2b3;--line:#2e3641;--acc:#4ea1ff;--on:#08131f;--bad:#ff8a80;--good:#5fd39a;--warn:#f0c060}
+:root[data-theme=light]{color-scheme:light;--bg:#f4f5f7;--card:#fff;--fg:#17202a;--mut:#667085;--line:#e2e5ea;--acc:#0a6cd6;--on:#fff;--bad:#b42318;--good:#067647;--warn:#93600a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:14px 12px 60px}
+h1{font-size:21px;margin:4px 0 12px}
+h2{font-size:15px;margin:0 0 10px}
+.card,details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+summary{cursor:pointer;font-weight:600}
+input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px}
+input[type=number]{width:76px}
+input[type=text],input[type=password]{width:100%}
+button{cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
+button.ico{min-width:40px;padding:4px 8px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.f{display:block;color:var(--mut);font-size:13px;margin:8px 0 2px}
+.block{border-left:5px solid var(--acc)}
+.step{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.step .name{width:74px;font-weight:600;font-size:13px}
+.dur input{width:58px}
+.hint{color:var(--mut);font-size:13px}
+.right{margin-left:auto}
+svg{width:100%;height:120px;display:block}
+#msg{white-space:pre-wrap;margin-top:10px}
+.bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}
+pre{white-space:pre-wrap;font-size:12px;background:var(--bg);padding:10px;border-radius:8px}
+#bar{display:none}
+.tgt{white-space:nowrap}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px;width:100%;grid-column:1/-1}
+.quick button{min-height:48px;font-weight:600}
+button.ico{min-width:48px;min-height:48px}
+.kmh{grid-column:1/-1}
+button.on{background:#15803d;border-color:#15803d;color:#fff}
+button.role{min-height:32px;padding:2px 8px;font-size:13px;font-weight:600}
+.step .name{min-width:110px}
+@media (max-width:600px){
+ body{font-size:16px}
+ main{padding:10px 8px calc(84px + env(safe-area-inset-bottom))}
+ h1{font-size:19px}
+ input,select,button{font-size:16px;min-height:44px}
+ input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:-4px}
+ button{touch-action:manipulation}
+ .card,details{padding:12px}
+ #presets{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
+ #presets button{flex:none}
+ button.ico{min-width:44px}
+ .step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0}
+ .step .name{width:auto}
+ .step .hint{grid-row:1;grid-column:2;text-align:right}
+ .step .dur{grid-column:1/-1;display:flex;align-items:center;gap:6px}
+ .step .dur input{flex:1;width:0}
+ .step select{grid-column:1;width:100%}
+ .step .tgt{grid-column:2}
+ .step .tgt input{width:70px}
+ #lib .step{display:flex}
+ #bar{display:flex;gap:10px;align-items:center;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="row" style="margin-bottom:12px"><h1 style="margin:0">Rad-Workout-Builder</h1><button class="right" id="theme"></button></div>
+
+<div class="card">
+<div class="row"><label for="profile">Profil</label><select id="profile"></select>
+<button class="right" id="undo" disabled>↶ Rückgängig</button></div>
+<div id="adapt" hidden style="margin-top:10px"><p class="warn" id="adaptText" style="margin:0 0 8px"></p><button id="adaptBtn" class="pri"></button></div>
+</div>
+
+<details id="settings">
+<summary>Einstellungen dieses Profils</summary>
+<div class="row" style="margin-top:8px"><label>Name <input type="text" id="pname" style="width:180px"></label>
+<label>Training nach <select id="mode"><option value="watt">Watt (mit Wattmesser)</option><option value="mix">Puls und/oder Geschwindigkeit</option></select></label></div>
+<label class="f" for="key">API-Schlüssel von intervals.icu (Settings → Developer Settings)</label>
+<input type="password" id="key" autocomplete="off">
+<div class="row" style="margin-top:8px">
+<label>FTP <input type="number" id="ftp"> W</label>
+<label>Indoor-FTP <input type="number" id="iftp"> W</label>
+<label>Schwellen-HF (LTHR) <input type="number" id="lthr"></label>
+<label>Geschwindigkeit locker <input type="number" id="vg" step="0.5"> km/h</label>
+<label>Geschwindigkeit hart <input type="number" id="vt" step="0.5"> km/h</label>
+<button id="load">Werte aus intervals.icu holen</button>
+</div>
+<p class="hint">Einmalig nötig: In intervals.icu unter Settings Garmin verbinden und „Upload planned workouts“ aktivieren. Der Schlüssel wird nur in diesem Browser gespeichert.</p>
+<p class="hint">LTHR: 30 Minuten so hart wie gleichmäßig möglich fahren; der Durchschnittspuls der letzten 20 Minuten ist die LTHR.<br>„Geschwindigkeit locker“ und „Geschwindigkeit hart“: deine üblichen km/h auf der Rolle beim lockeren Treten und in kurzen harten Intervallen. Mit Geschwindigkeitssensor und immer gleicher Widerstandsstufe.</p>
+<div id="setmsg"></div>
+</details>
+
+<div class="card">
+<label class="f" for="name" style="margin-top:0">Name</label>
+<input type="text" id="name">
+<p style="margin:10px 0 0"><label><input type="checkbox" id="indoor"> Indoor-Training (mit Indoor-FTP rechnen)</label></p>
+<label class="f">Vorlage</label>
+<div class="row" id="presets"></div>
+</div>
+
+<div class="card">
+<h2>Tagesform</h2>
+<div class="quick"><button id="formDown">erschöpft</button><button id="formZero">normal</button><button id="formUp">erholt</button></div>
+<p class="hint">Erschöpft: Watt −10 %, Geschwindigkeit −2 km/h. Erholt: Watt +5 %, Geschwindigkeit +1 km/h. Puls ändert sich um wenige Schläge. Ein- und Ausfahren bleiben gleich.</p>
+<h2 style="margin-top:14px">Wenig Zeit?</h2>
+<div class="quick" id="times"><button data-min="full">voll</button><button data-min="30">30 min</button><button data-min="45">45 min</button><button data-min="60">60 min</button><button data-min="0">Andere …</button></div>
+<div id="fitmsg" role="status"></div>
+</div>
+
+<div class="card"><div id="chart"></div><div id="total" class="hint"></div></div>
+
+<div id="blocks"></div>
+<div class="row" style="margin-bottom:12px">
+<button id="addInt" class="pri">+ Intervallblock</button>
+<button id="addStep">+ Einzelschritt</button>
+</div>
+
+<div class="card" id="sendcard">
+<h2>An Garmin senden</h2>
+<div class="row">
+<input type="date" id="date" aria-label="Datum">
+<button class="pri" id="send">Senden</button>
+<button id="fit">FIT-Datei speichern</button>
+</div>
+<div id="msg" role="status"></div>
+</div>
+
+<div class="card">
+<h2>Meine Workouts</h2>
+<div class="row"><button id="save">Aktuelles speichern</button><button id="exp">Sichern (Datei)</button><button id="impBtn">Laden (Datei)</button><input type="file" id="imp" accept=".json" hidden></div>
+<div id="lib"></div>
+</div>
+
+<details><summary>Text, der an intervals.icu geht</summary><pre id="preview"></pre></details>
+</main>
+<div id="bar"><span id="barTotal" class="hint"></span><button class="pri right" id="barSend">An Garmin senden</button></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- Modell ---------- */
+const step=(sec,type,lo,hi='')=>({sec,type,lo,hi});
+const single=(kind,s)=>({kind,steps:[s]});
+const interval=(reps,on,off)=>({kind:'int',reps,steps:[on,off]});
+const wu=(m=15)=>single('warm',step(m*60,'pct',50,65));
+const cd=(m=10)=>single('cool',step(m*60,'pct',40,55));
+const PRESETS={
+ '4×4 min VO2max':[wu(),interval(4,step(240,'pct',108,115),step(180,'pct',50,60)),cd()],
+ '30/30':[wu(),interval(10,step(30,'pct',120,130),step(30,'pct',45,55)),single('easy',step(300,'pct',50,60)),interval(10,step(30,'pct',120,130),step(30,'pct',45,55)),cd()],
+ 'Sweet Spot 3×12':[wu(),interval(3,step(720,'pct',88,94),step(300,'pct',50,60)),cd()],
+ 'Schwelle 2×20':[wu(),interval(2,step(1200,'pct',95,100),step(600,'pct',50,60)),cd()],
+ 'Over-Under 3×12':[wu(),{kind:'int',reps:3,steps:[...[0,1,2].flatMap(()=>[{...step(120,'pct',88,94),r:'work'},{...step(120,'pct',103,108),r:'work'}]),{...step(300,'pct',50,60),r:'rec'}]},cd()],
+ 'Grundlage 90 min':[wu(10),single('easy',step(4500,'pct',60,72)),cd(5)],
+ 'Leer':[]
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let cur=store.get('wb.current',null)||{id:uid(),name:'4×4 min VO2max',blocks:clone(PRESETS['4×4 min VO2max']),indoor:true};
+if(!store.get('wb.indoorDefault',false)){cur.indoor=true;store.set('wb.indoorDefault',true)}
+const blank=(name,mode)=>({name,mode,key:'',ftp:'',iftp:'',lthr:'',vt:'',vg:''});
+const P=store.get('wb.profiles',null)||{active:0,list:[{...blank('Profil 1','watt'),...store.get('wb.cfg',{})},blank('Profil 2','mix')]};
+P.list.forEach(p=>{if(p.mode==='hr'||p.mode==='speed')p.mode='mix';p.vg??=''});
+let cfg=P.list[P.active];
+const saveP=()=>store.set('wb.profiles',P);
+
+const roleOf=(b,s,i)=>b.kind==='int'?(s.r||(i?'rec':'work')):b.kind;
+const KIND={warm:'Aufwärmen',int:'Intervalle',easy:'Schritt',cool:'Ausfahren'};
+const UNITS={pct:'% FTP',watt:'Watt',hr:'Puls (bpm)',speed:'km/h',open:'ohne Vorgabe'};
+const DEF={pct:[65,75],watt:[150,180],hr:[130,145],speed:[28,32],open:['','']};
+
+const ftp=()=>Number(cur.indoor?cfg.iftp:cfg.ftp);
+const range=s=>{const a=Number(s.lo),b=s.hi===''?a:Number(s.hi);return[Math.min(a,b),Math.max(a,b)]};
+const flat=()=>cur.blocks.flatMap(b=>Array.from({length:b.kind==='int'?b.reps||0:1},()=>b.steps.map((s,i)=>({...adj(s,roleOf(b,s,i)),role:roleOf(b,s,i)}))).flat());
+const fmtDur=t=>{const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+'h':'')+(m?m+'m':'')+(s?s+'s':'')||'0s'};
+
+function problems(){
+ const p=[];
+ if(!cur.blocks.length)p.push('Das Workout ist leer.');
+ for(const b of cur.blocks){
+  if(b.kind==='int'&&!(Number.isInteger(b.reps)&&b.reps>=1&&b.reps<=100))p.push('Wiederholungen: ganze Zahl von 1 bis 100.');
+  for(const s of b.steps){
+   if(!(s.sec>0))p.push('Jeder Schritt braucht eine Dauer.');
+   if(s.type!=='open'&&(!(Number(s.lo)>0)||(s.hi!==''&&!(Number(s.hi)>0))))p.push('Ein Zielwert fehlt oder ist ungültig.');
+   const max={pct:400,watt:2500,hr:250,speed:100}[s.type];
+   if(max&&range(s)[1]>max)p.push(`Zielwert zu hoch (${UNITS[s.type]}: höchstens ${max}).`);
+  }
+ }
+ if(cur.indoor&&!(ftp()>0)&&cur.blocks.some(b=>b.steps.some(s=>s.type==='pct')))p.push('Für Indoor-Training bitte die Indoor-FTP in den Einstellungen eintragen.');
+ return[...new Set(p)];
+}
+
+/* ---------- Umrechnung Watt / Puls / Geschwindigkeit (Näherung) ---------- */
+// Stützpunkte: % FTP -> % LTHR
+const HRMAP=[[0,35],[40,55],[55,68],[75,83],[90,94],[105,105],[120,108],[200,112]];
+const lerp=(x,m,i,o)=>{let k=1;while(k<m.length-1&&x>m[k][i])k++;const a=m[k-1],b=m[k];return a[o]+(x-a[i])/(b[i]-a[i])*(b[o]-a[o])};
+const FAMILY={watt:['pct','watt'],mix:['hr','speed']};
+const WORD={watt:'Watt',mix:'Puls/Geschwindigkeit'};
+const hrOf=pct=>{const l=Number(cfg.lthr);return l>0?Math.round(lerp(pct,HRMAP,0,1)*l/100):null};
+const myV=role=>Number(role==='work'?cfg.vt:cfg.vg)||0;
+const anyFtp=()=>ftp()||Number((P.list.find(p=>Number(p.ftp)>0)||{}).ftp)||0;
+function asPct(s,role){
+ if(s.type==='open')return s.from||(role==='work'?[110,120]:[50,60]);
+ const[a,b]=range(s);
+ if(s.type==='pct')return[a,b];
+ if(s.type==='watt'){const f=anyFtp();return f?[a/f*100,b/f*100]:null}
+ if(s.type==='hr'){const l=Number(cfg.lthr);return l>0?[a,b].map(v=>lerp(v/l*100,HRMAP,1,0)):null}
+ return s.from||null;
+}
+function convertStep(s,role,mode){
+ const back=s.type==='open'&&s.from&&(mode==='watt'||myV(role)>0);
+ if(!back&&(s.type==='open'||FAMILY[mode].includes(s.type)))return true;
+ if(mode==='watt'){const q=asPct(s,role)||(s.type==='speed'?(role==='work'?[105,115]:[50,60]):null);
+  if(!q)return false;s.type='pct';[s.lo,s.hi]=q.map(Math.round);delete s.from;delete s.kmh;return true}
+ const q=asPct(s,role);if(!q)return false;
+ const l=Number(cfg.lthr)>0,v=myV(role),short=s.sec<=90;
+ // Puls reagiert zu träge für kurze Abschnitte: dort festes Geschwindigkeit, sonst nach Gefühl
+ if(v&&(short||!l)){s.type='speed';s.lo=v;s.hi='';s.from=q.map(Math.round)}
+ else if(short){s.type='open';s.lo=s.hi='';s.from=q.map(Math.round)}
+ else if(l){s.type='hr';[s.lo,s.hi]=q.map(hrOf);delete s.from}
+ else return false;
+ return true;
+}
+function convert(blocks,mode){
+ const out=clone(blocks);let ok=true;
+ for(const b of out)b.steps.forEach((s,i)=>{if(!convertStep(s,roleOf(b,s,i),mode))ok=false});
+ return ok?out:null;
+}
+const needs=()=>cur.blocks.some(b=>b.steps.some((s,i)=>s.type==='open'?s.from&&(cfg.mode==='watt'||myV(roleOf(b,s,i))>0):!FAMILY[cfg.mode].includes(s.type)));
+
+/* ---------- Tagesform: Watt in %, Geschwindigkeit in festen km/h ---------- */
+function adj(s,role){
+ const form=cur.form||0,f=1+form/100;
+ if(!form||s.type==='open'||(role!=='work'&&role!=='easy'))return s;
+ const o={...s},kmh=x=>Math.max(1,x+form/5);
+ if(s.type==='speed'){o.lo=kmh(s.lo);if(s.hi!=='')o.hi=kmh(s.hi);return o}
+ const[a,b]=range(s);
+ if(s.type==='pct'||s.type==='watt')[o.lo,o.hi]=[a,b].map(x=>Math.round(x*f));
+ else{const q=asPct(s,role);[o.lo,o.hi]=q?q.map(x=>hrOf(x*f)):[a,b].map(x=>Math.round(x*(1+(f-1)/2)));if(s.kmh>0)o.kmh=kmh(s.kmh)}
+ return o;
+}
+// Optionales Geschwindigkeit zusätzlich zum Puls, als Hinweis am Schritt
+const note=s=>cfg.mode==='mix'&&s.type==='hr'&&s.kmh>0?s.kmh+' km/h':null;
+const span=v=>v[0]===v[1]?`${v[0]}`:`${v[0]}-${v[1]}`;
+const fitted=blocks=>convert(blocks,cfg.mode)||clone(blocks);
+
+/* ---------- intervals.icu-Text ---------- */
+function targetText(s){
+ if(s.type==='open')return'freeride';
+ let[a,b]=range(s);
+ const j=(x,y)=>x===y?`${x}`:`${x}-${y}`;
+ if(s.type==='pct'){if(cur.indoor&&ftp()>0)return j(Math.round(a*ftp()/100),Math.round(b*ftp()/100))+'w';return j(a,b)+'%'}
+ if(s.type==='watt')return j(a,b)+'w';
+ if(s.type==='hr'){const l=Number(cfg.lthr);if(!(l>0))return j(a,b)+'bpm?';return j(Math.round(a/l*100),Math.round(b/l*100))+'% LTHR'}
+ return'freeride';
+}
+function toText(){
+ return cur.blocks.map(b=>{
+  const lines=b.steps.map((s,i)=>{
+   const role=roleOf(b,s,i),x=adj(s,role),cue=[];
+   if(x.type==='open'&&b.kind==='int')cue.push(role==='work'?'Hart':'Locker');
+   if(x.type==='speed')cue.push(span(range(x))+'\u00a0km/h');
+   else if(note(x))cue.push(note(x).replace(' ','\u00a0'));
+   return`- ${cue.length?cue.join(' ')+' ':''}${fmtDur(x.sec)} ${targetText(x)}`});
+  const head=b.kind==='int'?`${b.reps}x`:{warm:'Warmup',cool:'Cooldown',easy:''}[b.kind];
+  return(head?head+'\n':'')+lines.join('\n');
+ }).join('\n\n');
+}
+
+/* ---------- FIT ---------- */
+function fitBytes(){
+ const d=[];
+ const T={enum:[0x00,1],u16:[0x84,2],u32:[0x86,4],u32z:[0x8C,4],str:[0x07,0]};
+ const enc=new TextEncoder();
+ function strBytes(s,n){const o=new Uint8Array(n);let i=0;for(const ch of s){const c=enc.encode(ch);if(i+c.length>n-1)break;o.set(c,i);i+=c.length}return[...o]}
+ function msg(local,global,fields){
+  d.push(0x40|local,0,0,global&255,global>>8,fields.length);
+  for(const[num,t,,len]of fields)d.push(num,len||T[t][1],T[t][0]);
+  d.push(local);
+  for(const[,t,v,len]of fields){
+   if(t==='str')d.push(...strBytes(v,len));
+   else for(let i=0;i<T[t][1];i++)d.push(Math.floor(v/256**i)%256);
+  }
+ }
+ const now=Math.floor(Date.now()/1000)-631065600;
+ msg(0,0,[[0,'enum',5],[1,'u16',255],[2,'u16',1],[3,'u32z',now||1],[4,'u32',now]]);
+ const steps=[];
+ const INT={warm:2,cool:3,easy:0,work:0,rec:4};
+ for(const b of cur.blocks){
+  const start=steps.length;
+  b.steps.forEach((orig,i)=>{
+   const role=roleOf(b,orig,i),s=adj(orig,role);
+   let tt=2,lo=0,hi=0;
+   if(s.type!=='open'){
+    let[a,z]=range(s),type=s.type;
+    if(type==='pct'&&cur.indoor){type='watt';a=a*ftp()/100;z=z*ftp()/100}
+    // Einzelwert: kleines Fenster, sonst warnt das Gerät ständig
+    if(a===z){const m={pct:3,watt:5,hr:3,speed:1}[type];a=Math.max(1,a-m);z+=m}
+    if(type==='pct'){tt=4;lo=Math.round(a);hi=Math.round(z)}
+    if(type==='watt'){tt=4;lo=Math.round(a)+1000;hi=Math.round(z)+1000}
+    if(type==='hr'){tt=1;lo=Math.round(a)+100;hi=Math.round(z)+100}
+    if(type==='speed'){tt=0;lo=Math.round(a/3.6*1000);hi=Math.round(z/3.6*1000)}
+   }
+   steps.push({name:s.type==='speed'?span(range(s))+' km/h':note(s)||{warm:'Aufwaermen',cool:'Ausfahren',easy:'',work:'Intervall',rec:'Erholung'}[role],dt:0,dv:s.sec*1000,tt,tv:0,lo,hi,int:INT[role]});
+  });
+  if(b.kind==='int'&&b.reps>1)steps.push({name:'',dt:6,dv:start,tt:2,tv:b.reps,lo:0,hi:0,int:0});
+ }
+ msg(1,26,[[4,'enum',2],[6,'u16',steps.length],[8,'str',cur.name||'Workout',40]]);
+ steps.forEach((s,i)=>msg(2,27,[[254,'u16',i],[0,'str',s.name,32],[1,'enum',s.dt],[2,'u32',s.dv],[3,'enum',s.tt],[4,'u32',s.tv],[5,'u32',s.lo],[6,'u32',s.hi],[7,'enum',s.int]]));
+ const crc=a=>{const t=[0,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];let c=0;for(const x of a)for(const n of[x&15,x>>4]){const q=t[c&15];c=((c>>4)&0x0FFF)^q^t[n]}return c};
+ const head=[14,0x10,2132&255,2132>>8,d.length&255,(d.length>>8)&255,(d.length>>16)&255,(d.length>>>24)&255,0x2E,0x46,0x49,0x54];
+ const hc=crc(head);head.push(hc&255,hc>>8);
+ const all=head.concat(d),fc=crc(all);all.push(fc&255,fc>>8);
+ return new Uint8Array(all);
+}
+
+/* ---------- Oberfläche ---------- */
+function stepHTML(b,bi,s,si){
+ const label=b.kind==='int'?(roleOf(b,s,si)==='work'?'Belastung':'Erholung'):KIND[b.kind];
+ const at=`data-b="${bi}" data-s="${si}"`;
+ const name=b.kind==='int'?`<span class="name"><button class="role" data-act="role" ${at} title="Belastung oder Erholung">${label}</button>${b.steps.length>1?` <button class="ico" data-act="rmstep" ${at} aria-label="Schritt entfernen">✕</button>`:''}</span>`:`<span class="name">${label}</span>`;
+ return`<div class="step">${name}
+ <span class="dur"><input type="number" min="0" inputmode="numeric" ${at} data-f="min" value="${Math.floor(s.sec/60)}" aria-label="${label} Minuten"> min
+ <input type="number" min="0" max="59" inputmode="numeric" ${at} data-f="s" value="${s.sec%60}" aria-label="${label} Sekunden"> s</span>
+ <select ${at} data-f="type" aria-label="${label} Vorgabe">${Object.entries(UNITS).map(([k,v])=>`<option value="${k}"${k===s.type?' selected':''}>${v}</option>`).join('')}</select>
+ ${s.type==='open'?'':`<span class="tgt"><input type="number" min="0" inputmode="decimal" ${at} data-f="lo" value="${esc(s.lo)}" aria-label="${label} von"> – <input type="number" min="0" inputmode="decimal" ${at} data-f="hi" value="${esc(s.hi)}" aria-label="${label} bis"></span>`}
+ ${s.type==='hr'&&cfg.mode==='mix'?`<label class="kmh">zusätzlich Geschwindigkeit <input type="number" min="0" step="0.5" inputmode="decimal" ${at} data-f="kmh" value="${esc(s.kmh??'')}"> km/h</label>`:''}
+ <span class="hint" id="h${bi}-${si}"></span>
+ <div class="quick">${(d=>`<button data-act="time" data-d="${-d}" ${at}>−${d<60?d+' s':d/60+' min'}</button><button data-act="time" data-d="${d}" ${at}>+${d<60?d+' s':d/60+' min'}</button>`)(s.sec>=600?300:30)}${s.type==='open'?'':(d=>`<button data-act="val" data-d="${-d}" ${at}>Ziel −${d}</button><button data-act="val" data-d="${d}" ${at}>Ziel +${d}</button>`)(s.type==='speed'?1:5)}</div></div>`;
+}
+function render(){
+ $('name').value=cur.name;$('indoor').checked=!!cur.indoor;
+ $('blocks').innerHTML=cur.blocks.map((b,bi)=>`<div class="card${b.kind==='int'?' block':''}">
+ <div class="row"><h2 style="margin:0">${KIND[b.kind]}</h2>
+ ${b.kind==='int'?`<span class="row"><button class="ico" data-act="minus" data-b="${bi}" aria-label="weniger">−</button><input type="number" min="1" max="100" data-b="${bi}" data-f="reps" value="${b.reps}" aria-label="Wiederholungen"><button class="ico" data-act="plus" data-b="${bi}" aria-label="mehr">+</button> ×</span>`:''}
+ <span class="right row"><button class="ico" data-act="up" data-b="${bi}" aria-label="nach oben">↑</button><button class="ico" data-act="down" data-b="${bi}" aria-label="nach unten">↓</button><button class="ico" data-act="copy" data-b="${bi}" aria-label="duplizieren">⧉</button><button class="ico" data-act="del" data-b="${bi}" aria-label="löschen">✕</button></span></div>
+ ${b.steps.map((s,si)=>stepHTML(b,bi,s,si)).join('')}
+ ${b.kind==='int'?`<button data-act="addstep" data-b="${bi}">+ Schritt im Block</button>`:''}</div>`).join('');
+ update();
+}
+function intensity(s){
+ if(s.type==='open'&&!s.from)return s.role==='work'?1.15:.55;
+ const q=asPct(s,s.role);return q?(q[0]+q[1])/200:null;
+}
+const hist=[];let last=JSON.stringify(cur),lastKey='',lastAt=0;
+function track(){
+ const now=JSON.stringify(cur);if(now===last)return;
+ const el=document.activeElement,key=el&&el.tagName==='INPUT'?el.id+el.dataset.b+el.dataset.s+el.dataset.f:'';
+ if(!(key&&key===lastKey&&Date.now()-lastAt<1500)){hist.push(last);if(hist.length>50)hist.shift()}
+ last=now;lastKey=key;lastAt=Date.now();$('undo').disabled=!hist.length;
+ store.set('wb.current',cur);
+}
+$('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();cur=JSON.parse(last);lastKey='';store.set('wb.current',cur);$('undo').disabled=!hist.length;say('');render()};
+function mark(){
+ const f=cur.form||0,on=(el,v)=>{el.classList.toggle('on',v);el.setAttribute('aria-pressed',v)};
+ on($('formDown'),f<0);on($('formZero'),!f);on($('formUp'),f>0);
+ const l=cur.limit,custom=!!l&&![30,45,60].includes(l);
+ for(const b of $('times').children){const m=b.dataset.min;on(b,m==='full'?!l:m==='0'?custom:Number(m)===l);if(m==='0')b.textContent=custom?l+' min':'Andere …'}
+}
+// Von Hand geändert: der sichtbare Stand ist ab jetzt das volle Workout
+const unlimit=()=>{delete cur.full;delete cur.limit;say('','','fitmsg')};
+function update(){
+ cur.blocks.forEach((b,bi)=>b.steps.forEach((s,si)=>{
+  const f=ftp(),l=Number(cfg.lthr),role=roleOf(b,s,si),x=adj(s,role),h=[];
+  if(x.type!=='open'){const[a,z]=range(x),j=(p,q)=>p===q?p:p+'–'+q;
+   if(x!==s)h.push('heute '+j(a,z)+(x.type==='pct'?' %':x.type==='speed'?' km/h':''));
+   if(x.type==='pct'&&f>0)h.push('≈ '+j(Math.round(a*f/100),Math.round(z*f/100))+' W');
+   if(x.type==='watt'&&f>0)h.push('≈ '+j(Math.round(a/f*100),Math.round(z/f*100))+' % FTP');
+   if(x.type==='hr'&&l>0)h.push('≈ '+j(Math.round(a/l*100),Math.round(z/l*100))+' % LTHR');}
+  else if(role==='work')h.push('nach Gefühl: hart');
+  const el=$(`h${bi}-${si}`);if(el)el.textContent=h.join(' · ');
+ }));
+ const all=flat(),tot=all.reduce((a,s)=>a+s.sec,0),ints=all.map(intensity);let x=0;
+ $('chart').innerHTML=tot?`<svg viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-label="Verlauf des Workouts">${all.map((s,n)=>{const w=s.sec/tot*1000,i=Math.min(ints[n]??(s.role==='work'?1:.6),1.5),h=Math.max(8,i/1.5*118),c=ints[n]===null?(s.role==='work'?'#d64545':'#8fb8de'):(s.type==='open'&&s.role!=='work')?'#98a2b3':i<.6?'#8fb8de':i<.76?'#4caf7a':i<.9?'#e3b23c':i<1.05?'#e8772e':'#d64545';const r=`<rect x="${x}" y="${120-h}" width="${Math.max(w-1,.8)}" height="${h}" fill="${c}"/>`;x+=w;return r}).join('')}</svg>`:'';
+ const work=all.filter(s=>s.role==='work').reduce((a,s)=>a+s.sec,0);
+ let load='';
+ if(tot&&ints.every(i=>i!==null&&isFinite(i))){const IF=Math.sqrt(all.reduce((a,s,n)=>a+s.sec*ints[n]**2,0)/tot);load=` · geschätzt: Intensität ${Math.round(IF*100)} %, TSS ${Math.round(tot/36*IF*IF)}`}
+ $('total').textContent=`Gesamt ${fmtDur(tot)}`+(work?` · davon Belastung ${fmtDur(work)}`:'')+load;
+ $('barTotal').textContent='Gesamt '+fmtDur(tot);
+ mark();
+ $('adapt').hidden=!needs();
+ if(needs()){const ok=!!convert(cur.blocks,cfg.mode);
+  $('adaptText').textContent=ok?`${cfg.name} trainiert nach ${WORD[cfg.mode]}. Dieses Workout hat andere Zielwerte. Die Umrechnung ist eine Näherung.`:`Zum Umrechnen auf ${WORD[cfg.mode]} fehlen Werte. Bitte LTHR bzw. Schwellentempo (und bei Watt die FTP) in den Einstellungen eintragen.`;
+  $('adaptBtn').textContent=`Auf ${WORD[cfg.mode]} umstellen`;$('adaptBtn').hidden=!ok}
+ $('preview').textContent=toText();
+ track();
+}
+function say(t,c='',id='msg'){$(id).textContent=t;$(id).className=c}
+
+$('blocks').addEventListener('input',e=>{
+ const t=e.target,f=t.dataset.f;if(!f)return;unlimit();const b=cur.blocks[t.dataset.b];
+ if(f==='reps'){b.reps=Number(t.value)}
+ else{const s=b.steps[t.dataset.s];
+  if(f==='type'){s.type=t.value;delete s.from;[s.lo,s.hi]=DEF[s.type];render();return}
+  if(f==='min')s.sec=Math.max(0,Math.round(Number(t.value)))*60+s.sec%60;
+  else if(f==='s')s.sec=Math.floor(s.sec/60)*60+Math.max(0,Math.round(Number(t.value)));
+  else s[f]=t.value===''?'':Number(t.value);
+ }
+ say('');update();
+});
+$('blocks').addEventListener('click',e=>{
+ const t=e.target.closest('[data-act]');if(!t)return;unlimit();const i=Number(t.dataset.b),a=t.dataset.act,B=cur.blocks;
+ const si=Number(t.dataset.s);
+ if(a==='role')B[i].steps[si].r=roleOf(B[i],B[i].steps[si],si)==='work'?'rec':'work';
+ if(a==='rmstep'){B[i].steps.forEach((s,n)=>s.r=roleOf(B[i],s,n));B[i].steps.splice(si,1)}
+ if(a==='addstep'){const st=B[i].steps;st.forEach((s,n)=>s.r=roleOf(B[i],s,n));const prev=st[st.length-1];st.push({...clone(prev),r:prev.r==='work'?'rec':'work'})}
+ if(a==='time'){const st=B[i].steps[si];st.sec=Math.max(10,st.sec+Number(t.dataset.d))}
+ if(a==='val'){const st=B[i].steps[si],d=Number(t.dataset.d),m=Math.max(1,Number(st.lo)+d);if(st.hi!=='')st.hi=Math.max(1,Number(st.hi)+d);st.lo=m}
+ if(a==='plus')B[i].reps=Math.min(100,(B[i].reps||0)+1);
+ if(a==='minus')B[i].reps=Math.max(1,(B[i].reps||2)-1);
+ if(a==='del')B.splice(i,1);
+ if(a==='copy')B.splice(i+1,0,clone(B[i]));
+ if(a==='up'&&i>0)[B[i-1],B[i]]=[B[i],B[i-1]];
+ if(a==='down'&&i<B.length-1)[B[i+1],B[i]]=[B[i],B[i+1]];
+ say('');render();
+});
+function insert(b){unlimit();const i=cur.blocks.findIndex(x=>x.kind==='cool');i<0?cur.blocks.push(b):cur.blocks.splice(i,0,b);render()}
+$('addInt').onclick=()=>insert(fitted([interval(5,step(180,'pct',105,110),step(120,'pct',50,60))])[0]);
+$('addStep').onclick=()=>insert(fitted([single('easy',step(600,'pct',65,75))])[0]);
+$('indoor').onchange=e=>{cur.indoor=e.target.checked;say('');update()};
+const theme=t=>{document.documentElement.dataset.theme=t;$('theme').textContent=t==='dark'?'☀ Hell':'☾ Dunkel';store.set('wb.theme',t)};
+theme(store.get('wb.theme','dark'));
+$('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
+$('name').oninput=e=>{cur.name=e.target.value;track()};
+for(const n of Object.keys(PRESETS)){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{say('','','fitmsg');cur={id:uid(),name:n==='Leer'?'Neues Workout':n,blocks:fitted(PRESETS[n]),indoor:true};say('');render()};$('presets').append(b)}
+
+const FIELDS=['key','ftp','iftp','lthr','vt','vg'];
+for(const k of FIELDS)$(k).oninput=e=>{cfg[k]=e.target.value.trim();saveP();update()};
+function showProfile(){
+ cfg=P.list[P.active];
+ $('profile').innerHTML=P.list.map((p,i)=>`<option value="${i}"${i===P.active?' selected':''}>${esc(p.name)} (${WORD[p.mode]})</option>`).join('');
+ for(const k of FIELDS)$(k).value=cfg[k];
+ $('pname').value=cfg.name;$('mode').value=cfg.mode;
+ $('settings').open=!cfg.key;say('','','setmsg');say('');
+}
+$('profile').onchange=e=>{P.active=Number(e.target.value);saveP();showProfile();render()};
+$('mode').onchange=e=>{cfg.mode=e.target.value;saveP();const o=$('settings').open;showProfile();$('settings').open=o;render()};
+$('pname').onchange=e=>{cfg.name=e.target.value.trim()||'Profil';saveP();const o=$('settings').open;showProfile();$('settings').open=o;update()};
+$('adaptBtn').onclick=()=>{const b=convert(cur.blocks,cfg.mode);if(!b)return;
+ unlimit();cur={...cur,id:uid(),name:cur.name.replace(/ \((Watt|Puls|Puls\/Geschwindigkeit)\)$/,'')+` (${WORD[cfg.mode]})`,blocks:b};say('');render()};
+if(cur.form)cur.form=cur.form<0?-10:5;
+showProfile();
+
+/* ---------- intervals.icu ---------- */
+async function api(path,opt={}){
+ let r;
+ try{r=await fetch('https://intervals.icu/api/v1/athlete/0'+path,{...opt,headers:{Authorization:'Basic '+btoa('API_KEY:'+cfg.key),'Content-Type':'application/json'}})}
+ catch(e){throw new Error('Keine Verbindung zu intervals.icu. Öffne die Datei in Edge, Chrome oder Firefox (nicht in einer Vorschau) und prüfe deine Internetverbindung.')}
+ if(r.status===401||r.status===403)throw new Error('intervals.icu lehnt den API-Schlüssel ab. Bitte in den Einstellungen prüfen.');
+ if(!r.ok){const e=new Error(`intervals.icu meldet Fehler ${r.status}: ${(await r.text()).slice(0,200)}`);e.status=r.status;throw e}
+ return r.json();
+}
+$('load').onclick=async()=>{
+ if(!/^[\x21-\x7e]+$/.test(cfg.key))return say('Bitte zuerst den API-Schlüssel eintragen.','bad','setmsg');
+ say('Lade …','','setmsg');
+ try{
+  const a=await api('');
+  const s=(a.sportSettings||[]).find(x=>(x.types||[]).includes('Ride'));
+  if(!s)return say('Keine Rad-Einstellungen gefunden. Bitte Werte selbst eintragen.','warn','setmsg');
+  const got=[];
+  for(const[k,v,n]of[['ftp',s.ftp,'FTP'],['iftp',s.indoor_ftp,'Indoor-FTP'],['lthr',s.lthr,'LTHR']])if(v){cfg[k]=String(v);$(k).value=v;got.push(n+' '+v)}
+  saveP();render();
+  say(got.length?'Übernommen: '+got.join(', '):'In intervals.icu sind weder FTP noch LTHR hinterlegt.',got.length?'good':'warn','setmsg');
+ }catch(e){say(e.message,'bad','setmsg')}
+};
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+$('date').value=iso(new Date());
+$('send').onclick=async()=>{
+ const p=problems(),types=new Set(cur.blocks.flatMap(b=>b.steps.map(s=>s.type)));
+ if(types.has('hr')&&!(Number(cfg.lthr)>0))p.push('Für Pulsziele bitte die LTHR in den Einstellungen eintragen.');
+ if(!cur.indoor&&types.has('pct')&&!(Number(cfg.ftp)>0))p.push('Für %-FTP-Ziele bitte die FTP in den Einstellungen eintragen (in intervals.icu muss derselbe Wert stehen).');
+ if(!/^[\x21-\x7e]+$/.test(cfg.key))p.push('Der API-Schlüssel fehlt oder enthält ungültige Zeichen.');
+ const date=$('date').value,days=Math.round((new Date(date)-new Date(iso(new Date())))/864e5);
+ if(!date)p.push('Bitte ein Datum wählen.');else if(days<0)p.push('Das Datum liegt in der Vergangenheit.');
+ if(p.length)return say(p.join('\n'),'bad');
+ const power=types.has('pct')||types.has('watt'),hr=types.has('hr');
+ const ev={category:'WORKOUT',type:'Ride',name:cur.name||'Workout',start_date_local:date+'T00:00:00',description:toText(),indoor:!!cur.indoor,target:power&&!hr?'POWER':hr&&!power?'HR':'AUTO'};
+ const sent=store.get('wb.sent',{}),k=(P.active?P.active+'|':'')+cur.id+'|'+date;
+ $('send').disabled=true;say('Sende …');
+ try{
+  let res;
+  if(sent[k]){try{res=await api('/events/'+sent[k],{method:'PUT',body:JSON.stringify(ev)})}catch(e){if(e.status!==404)throw e}}
+  const updated=!!res;
+  if(!res)res=await api('/events',{method:'POST',body:JSON.stringify(ev)});
+  sent[k]=res.id;store.set('wb.sent',sent);
+  let t=(updated?'Aktualisiert':'Gesendet')+': liegt im intervals.icu-Kalender. Von dort geht es zu Garmin Connect; danach das Edge synchronisieren.';
+  let c='good';
+  if(days>6){t+='\nHinweis: Zu Garmin werden nur die nächsten 7 Tage übertragen. Dieses Workout folgt später.';c='warn'}
+  if(power&&hr){t+='\nHinweis: Watt und Puls gemischt kommt über intervals.icu oft nicht vollständig an. Prüfe die Schritte auf dem Gerät.';c='warn'}
+  if(types.has('speed'))t+='\nSchritte mit Geschwindigkeit: Die Geschwindigkeit steht als Hinweis am Schritt, das Edge gibt dafür keinen Zielalarm.';
+  say(t,c);
+ }catch(e){say(e.message,'bad')}
+ $('send').disabled=false;
+};
+const setForm=v=>{cur.form=v;say('');update()};
+$('formDown').onclick=()=>setForm(-10);$('formUp').onclick=()=>setForm(5);$('formZero').onclick=()=>setForm(0);
+// Reihenfolge: lockere Teile, Ein-/Ausfahren, Wiederholungen, zuletzt Notkürzung
+function shorten(min){
+ const B=clone(cur.full||cur.blocks),T=min*60;
+ const len=b=>(b.kind==='int'?b.reps:1)*b.steps.reduce((a,s)=>a+s.sec,0),tot=()=>B.reduce((a,b)=>a+len(b),0);
+ const trim=(kind,floor)=>{for(const b of B.filter(x=>x.kind===kind))for(const s of b.steps){const ex=tot()-T;if(ex<=0)return;s.sec-=Math.min(Math.ceil(ex/30)*30,Math.max(0,s.sec-floor))}};
+ const reps=low=>{while(tot()>T){const c=B.filter(b=>b.kind==='int'&&b.reps>low).sort((x,y)=>len(y)-len(x))[0];if(!c)return;c.reps--}};
+ trim('easy',300);trim('warm',480);trim('cool',300);reps(2);trim('warm',300);trim('cool',180);reps(1);trim('easy',60);
+ return{B,total:tot()};
+}
+$('times').onclick=e=>{
+ const t=e.target.closest('[data-min]');if(!t)return;
+ const restore=()=>{if(cur.full)cur.blocks=cur.full;unlimit();say('');render()};
+ if(t.dataset.min==='full')return restore();
+ let m=Number(t.dataset.min);if(!m)m=Number(prompt('Wie viele Minuten hast du?',cur.limit||40));
+ if(!(m>=10&&m<=600))return;
+ const full=clone(cur.full||cur.blocks),x=shorten(m);
+ cur.full=full;cur.blocks=x.B;cur.limit=m;say('');render();
+ say(x.total>m*60?`Kürzer als ${fmtDur(x.total)} geht nicht, ohne Teile zu löschen.`:x.total<m*60&&JSON.stringify(x.B)===JSON.stringify(full)?`Das Workout dauert nur ${fmtDur(x.total)}, es muss nichts gekürzt werden.`:`Gekürzt auf ${fmtDur(x.total)}. „voll“ stellt das Original wieder her.`,x.total>m*60?'warn':'good','fitmsg');
+};
+$('barSend').onclick=()=>{$('sendcard').scrollIntoView({behavior:'smooth',block:'center'});if(!$('send').disabled)$('send').click()};
+function download(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('fit').onclick=()=>{
+ const p=problems();if(p.length)return say(p.join('\n'),'bad');
+ download(fitBytes(),(cur.name.replace(/[^\p{L}\p{N} ._-]/gu,' ').trim()||'Workout')+'.fit','application/octet-stream');
+ say('FIT-Datei gespeichert. Edge per USB anschließen und die Datei in den Ordner Garmin/NewFiles kopieren.','good');
+};
+
+/* ---------- Bibliothek ---------- */
+function lib(){
+ const l=store.get('wb.lib',[]);
+ $('lib').innerHTML=l.length?l.map((w,i)=>`<div class="step"><span>${esc(w.name)}</span><span class="right row"><button data-open="${i}">Öffnen</button><button class="ico" data-rm="${i}" aria-label="löschen">✕</button></span></div>`).join(''):'<p class="hint">Noch nichts gespeichert.</p>';
+}
+$('lib').onclick=e=>{
+ const l=store.get('wb.lib',[]),o=e.target.dataset.open,r=e.target.dataset.rm;
+ if(o!==undefined){cur=clone(l[o]);delete cur.form;unlimit();say('');render();scrollTo(0,0)}
+ if(r!==undefined&&confirm(`„${l[r].name}“ löschen?`)){l.splice(r,1);store.set('wb.lib',l);lib()}
+};
+$('save').onclick=()=>{const l=store.get('wb.lib',[]),i=l.findIndex(w=>w.id===cur.id),w=clone(cur);delete w.form;delete w.full;delete w.limit;i<0?l.push(w):l[i]=w;if(!store.set('wb.lib',l))alert('Speichern in diesem Browser nicht möglich.');lib()};
+$('exp').onclick=()=>download(JSON.stringify(store.get('wb.lib',[]),null,1),'Meine Workouts.json','application/json');
+$('impBtn').onclick=()=>$('imp').click();
+const nums=v=>v===undefined||(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite));
+const valid=w=>w&&typeof w.id==='string'&&typeof w.name==='string'&&Array.isArray(w.blocks)&&w.blocks.every(b=>b.kind in KIND&&(b.kind!=='int'||(Number.isInteger(b.reps)&&b.reps>0&&b.reps<=100))&&Array.isArray(b.steps)&&b.steps.length>0&&b.steps.every(s=>nums(s.from)&&(s.kmh===undefined||s.kmh===''||Number.isFinite(s.kmh))&&[undefined,'work','rec'].includes(s.r)&&Number.isInteger(s.sec)&&s.type in UNITS&&[s.lo,s.hi].every(v=>v===''||typeof v==='number')));
+$('imp').onchange=async e=>{
+ try{const n=JSON.parse(await e.target.files[0].text());if(!Array.isArray(n)||!n.every(valid))throw 0;
+  const l=store.get('wb.lib',[]);for(const w of n){const i=l.findIndex(x=>x.id===w.id);i<0?l.push(w):l[i]=w}store.set('wb.lib',l);lib();
+ }catch(x){alert('Diese Datei ist keine Workout-Sicherung.')}
+ e.target.value='';
+};
+render();lib();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
