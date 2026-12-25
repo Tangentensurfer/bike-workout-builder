@@ -69,6 +69,10 @@ svg{width:100%;height:120px;display:block}
 .reps>span{margin-right:auto;font-weight:600;font-size:14px}
 .reps input{width:64px}.reps button{width:48px}
 .wide{width:100%}
+#chart{cursor:pointer}
+#pick{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--soft);font-weight:600}
+#pick b{display:block;font-size:22px}
+#pick:empty{display:none}
 .bbody{padding:10px}
 .step{--c:var(--k);background:var(--soft);border-left:5px solid var(--c);border-radius:10px;padding:10px;margin-bottom:8px}
 .step.work{--c:var(--work)}.step.rec{--c:var(--rec)}
@@ -149,7 +153,7 @@ pre{white-space:pre-wrap;font-size:12px;background:var(--bg);padding:10px;border
 </div>
 
 <h2><i>3</i>Ablauf<button class="right" id="undo" disabled>↶ Rückgängig</button></h2>
-<div class="card"><div id="chart"></div><div id="total" class="hint"></div></div>
+<div class="card"><div id="chart"></div><div id="pick" role="status"></div><div id="total" class="hint"></div><div class="hint">Abschnitt in der Grafik antippen, um die Werte zu sehen.</div></div>
 <div id="blocks"></div>
 <div class="add"><button id="addInt" class="pri">+ Intervallblock</button><button id="addStep">+ Einzelschritt</button></div>
 
@@ -420,6 +424,30 @@ function track(){
  store.set(curKey(),cur);
 }
 $('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();cur=JSON.parse(last);lastKey='';store.set(curKey(),cur);$('undo').disabled=!hist.length;say('');render()};
+// Angetippter Abschnitt der Grafik: absolute Werte
+let picked=null;
+function showPick(all){
+ const s=picked!==null?all[picked]:null;
+ for(const [n,el] of [...$('chart').querySelectorAll('rect')].entries()){el.setAttribute('opacity',!s||n===picked?1:.4)}
+ if(!s){$('pick').textContent='';return}
+ const names={warm:'Aufwärmen',cool:'Ausfahren',easy:'Schritt',work:'Belastung',rec:'Erholung'};
+ const same=all.map((x,n)=>x.role===s.role?n:-1).filter(n=>n>=0);
+ let value=s.role==='work'?'nach Gefühl: hart':'ohne Vorgabe';
+ if(s.type!=='open'){
+  const f=s.type==='pct'?ftp()/100:1,[a,z]=range(s).map(v=>s.type==='speed'?v:Math.round(v*f));
+  const unit={pct:'W',watt:'W',hr:'bpm',speed:'km/h'}[s.type];
+  value=f>0?(a===z?a:a+'–'+z)+' '+unit:'FTP in den Einstellungen eintragen';
+  if(note(s))value+=' · '+note(s);
+ }
+ $('pick').textContent=`${names[s.role]}${same.length>1?` ${same.indexOf(picked)+1} von ${same.length}`:''} · ${fmtDur(s.sec)}`;
+ const big=document.createElement('b');big.textContent=value;$('pick').append(big);
+}
+$('chart').onclick=e=>{
+ if(!flat().length)return;
+ const all=flat(),box=$('chart').getBoundingClientRect(),at=(e.clientX-box.left)/box.width*all.reduce((a,s)=>a+s.sec,0);
+ let t=0,n=all.findIndex(s=>(t+=s.sec)>at);if(n<0)n=all.length-1;
+ picked=picked===n?null:n;showPick(all);
+};
 function mark(){
  const f=cur.form||0,on=(el,v)=>{el.classList.toggle('on',v);el.setAttribute('aria-pressed',v)};
  on($('formDown'),f<0);on($('formZero'),!f);on($('formUp'),f>0);
@@ -442,6 +470,8 @@ function update(){
  cur.blocks.forEach((b,i)=>{const el=$('sum'+i);if(el)el.textContent=summary(b)});
  const all=flat(),tot=all.reduce((a,s)=>a+s.sec,0),ints=all.map(intensity);let x=0;
  $('chart').innerHTML=tot?`<svg viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-label="Verlauf des Workouts">${all.map((s,n)=>{const w=s.sec/tot*1000,i=Math.min(ints[n]??(s.role==='work'?1:.6),1.5),h=Math.max(8,i/1.5*118),c=ints[n]===null?(s.role==='work'?'#d64545':'#8fb8de'):(s.type==='open'&&s.role!=='work')?'#98a2b3':i<.6?'#8fb8de':i<.76?'#4caf7a':i<.9?'#e3b23c':i<1.05?'#e8772e':'#d64545';const r=`<rect x="${x}" y="${120-h}" width="${Math.max(w-1,.8)}" height="${h}" fill="${c}"/>`;x+=w;return r}).join('')}</svg>`:'';
+ if(picked>=all.length)picked=null;
+ showPick(all);
  const work=all.filter(s=>s.role==='work').reduce((a,s)=>a+s.sec,0);
  let load='';
  if(cfg.mode==='watt'&&tot&&ints.every(i=>i!==null&&isFinite(i))){const IF=Math.sqrt(all.reduce((a,s,n)=>a+s.sec*ints[n]**2,0)/tot);load=` · geschätzt: Intensität ${Math.round(IF*100)} %, TSS ${Math.round(tot/36*IF*IF)}`}
@@ -495,7 +525,7 @@ const theme=t=>{document.documentElement.dataset.theme=t;$('theme').textContent=
 theme(store.get('wb.theme','dark'));
 $('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $('name').oninput=e=>{cur.name=e.target.value;track()};
-for(const n of Object.keys(PRESETS)){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{open=[];say('','','fitmsg');cur={id:uid(),name:n==='Leer'?'Neues Workout':n,blocks:fitted(PRESETS[n]),indoor:true};say('');render()};$('presets').append(b)}
+for(const n of Object.keys(PRESETS)){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{open=[];picked=null;say('','','fitmsg');cur={id:uid(),name:n==='Leer'?'Neues Workout':n,blocks:fitted(PRESETS[n]),indoor:true};say('');render()};$('presets').append(b)}
 
 const FIELDS=['key','ftp','iftp','lthr','vt','vg'];
 for(const k of FIELDS){
@@ -511,7 +541,7 @@ function showProfile(){
  loadCur();if(cur.form)cur.form=cur.form<0?-10:5;normalize();
  hist.length=0;last=JSON.stringify(cur);$('undo').disabled=true;store.set(curKey(),cur);
 }
-$('profile').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;P.active=Number(b.dataset.p);saveP();open=[];showProfile();render()};
+$('profile').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;P.active=Number(b.dataset.p);saveP();open=[];picked=null;showProfile();render()};
 saveP();showProfile();
 
 /* ---------- intervals.icu ---------- */
@@ -617,7 +647,7 @@ function lib(){
 }
 $('lib').onclick=e=>{
  const l=store.get('wb.lib',[]),o=e.target.dataset.open,r=e.target.dataset.rm;
- if(o!==undefined){open=[];cur=clone(l[o]);delete cur.form;unlimit();if(normalize())cur.id=uid();say('');render();scrollTo(0,0)}
+ if(o!==undefined){open=[];picked=null;cur=clone(l[o]);delete cur.form;unlimit();if(normalize())cur.id=uid();say('');render();scrollTo(0,0)}
  if(r!==undefined&&confirm(`„${l[r].name}“ löschen?`)){l.splice(r,1);store.set('wb.lib',l);lib()}
 };
 $('save').onclick=()=>{const l=store.get('wb.lib',[]),i=l.findIndex(w=>w.id===cur.id),w=clone(cur);delete w.form;delete w.full;delete w.limit;i<0?l.push(w):l[i]=w;if(!store.set('wb.lib',l))alert('Speichern in diesem Browser nicht möglich.');lib()};
