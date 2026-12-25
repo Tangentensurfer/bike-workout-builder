@@ -8,139 +8,168 @@
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#111418">
 <style>
-:root{color-scheme:dark;--bg:#111418;--card:#1b2027;--fg:#e8ebef;--mut:#98a2b3;--line:#2e3641;--acc:#4ea1ff;--on:#08131f;--bad:#ff8a80;--good:#5fd39a;--warn:#f0c060}
-:root[data-theme=light]{color-scheme:light;--bg:#f4f5f7;--card:#fff;--fg:#17202a;--mut:#667085;--line:#e2e5ea;--acc:#0a6cd6;--on:#fff;--bad:#b42318;--good:#067647;--warn:#93600a}
+:root{color-scheme:dark;--bg:#0e1116;--card:#171c23;--soft:#1f262f;--fg:#eef1f5;--mut:#94a0b0;--line:#2a323d;--on:#0b0f14;--bad:#ff8a80;--good:#5fd39a;--warn:#f0c060;
+ --warm:#f2a93b;--work:#f0605a;--rec:#55a7f0;--easy:#4cc38a;--cool:#8b8cf6;--int:#f0605a}
+:root[data-theme=light]{color-scheme:light;--bg:#eef1f5;--card:#fff;--soft:#f5f7fa;--fg:#17202a;--mut:#5f6b7c;--line:#dfe4eb;--on:#fff;--bad:#b42318;--good:#067647;--warn:#8a5a06;
+ --warm:#b76e00;--work:#c9362f;--rec:#1668b8;--easy:#127a4b;--cool:#5254c9;--int:#c9362f}
+body{--acc:#ffa04d}
+body[data-profile=mix]{--acc:#2fd0bd}
+:root[data-theme=light] body{--acc:#b4530a}
+:root[data-theme=light] body[data-profile=mix]{--acc:#0b776c}
+body[data-profile=mix] .only-watt,body[data-profile=watt] .only-mix{display:none!important}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:14px 12px 60px}
-h1{font-size:21px;margin:4px 0 12px}
-h2{font-size:15px;margin:0 0 10px}
-.card,details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
-summary{cursor:pointer;font-weight:600}
-input,select,button{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px}
-input[type=number]{width:76px}
-input[type=text],input[type=password]{width:100%}
-button{cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}
-button.ico{min-width:40px;padding:4px 8px}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:680px;margin:0 auto;padding:16px 12px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:28px 2px 10px}
+h2 i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--on);font:700 14px/1 system-ui;font-style:normal}
+h2 .right{font-size:14px}
+h3{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px}
+input,select,button{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+input,select{background:var(--bg)}
+input[type=number]{width:84px;text-align:center}
+input[type=text],input[type=password],input[type=date],select{width:100%}
+input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:-4px;accent-color:var(--acc)}
+button{cursor:pointer;font-weight:600;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on)}
+button.on{background:#15803d;border-color:#15803d;color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+details.card summary{cursor:pointer;font-weight:600}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-label.f{display:block;color:var(--mut);font-size:13px;margin:8px 0 2px}
-.block{border-left:5px solid var(--acc)}
-.step{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-.step .name{width:74px;font-weight:600;font-size:13px}
-.dur input{width:58px}
-.hint{color:var(--mut);font-size:13px}
 .right{margin-left:auto}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{border-color:transparent;background:transparent;color:var(--mut)}
+.seg button.sel{background:var(--acc);color:var(--on)}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:12px 0}
+.fields label,label.f{display:block;color:var(--mut);font-size:13px}
+.fields input{width:100%;margin-top:4px;color:var(--fg);text-align:left}
+label.f{margin:0 0 4px}
+.sep{border-top:1px solid var(--line);margin:14px 0 0;padding-top:14px}
+.hint{color:var(--mut);font-size:13px}
+.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:6px}
+#presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+#presets button{font-weight:500;font-size:14px}
 svg{width:100%;height:120px;display:block}
+#total{margin-top:8px}
+.blk{--k:var(--easy);padding:0;overflow:hidden;border-color:color-mix(in srgb,var(--k) 45%,var(--line))}
+.blk.warm{--k:var(--warm)}.blk.int{--k:var(--int)}.blk.cool{--k:var(--cool)}
+.bhead{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding:8px 14px;background:color-mix(in srgb,var(--k) 16%,var(--card));border-bottom:3px solid var(--k)}
+.bhead b{display:block;font-size:15px}
+.bhead{width:100%;text-align:left;border-width:0 0 0 6px;border-style:solid;border-color:var(--k);border-radius:0;font-weight:400;min-height:58px}
+.bhead span{min-width:0}
+.bhead small{display:block;color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.bhead i{font-style:normal;color:var(--mut)}
+.blk{margin-bottom:8px}
+.blk.open .bhead{border-bottom:2px solid var(--k)}
+.reps{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.reps>span{margin-right:auto;font-weight:600;font-size:14px}
+.reps input{width:64px}.reps button{width:48px}
+.wide{width:100%}
+.bbody{padding:10px}
+.step{--c:var(--k);background:var(--soft);border-left:5px solid var(--c);border-radius:10px;padding:10px;margin-bottom:8px}
+.step.work{--c:var(--work)}.step.rec{--c:var(--rec)}
+.shead{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.shead b,button.role{color:var(--c);font-size:14px;font-weight:700}
+button.role{min-height:34px;padding:2px 12px;border-color:var(--c);border-radius:99px;background:transparent}
+.shead .hint{margin-left:auto;text-align:right}
+.shead button.ico{min-width:40px;min-height:34px;padding:0}
+.lab{display:block;color:var(--mut);font-size:12px;margin:8px 0 4px}
+.stepper{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:6px;align-items:center}
+.stepper>button{padding:0;font-size:14px;background:var(--card)}
+.pair{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;color:var(--mut);font-size:14px}
+.pair input{flex:1;width:0;min-width:0;max-width:96px;padding:8px 2px;color:var(--fg);font-size:17px;font-weight:600}
+.bfoot{display:flex;gap:6px;flex-wrap:wrap}
+.bfoot button{min-width:44px;background:transparent}
+.add{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#send,#fit{flex:1}
 #msg{white-space:pre-wrap;margin-top:10px}
 .bad{color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}
-pre{white-space:pre-wrap;font-size:12px;background:var(--bg);padding:10px;border-radius:8px}
-#bar{display:none}
-.tgt{white-space:nowrap}
-.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:6px;width:100%;grid-column:1/-1}
-.quick button{min-height:48px;font-weight:600}
-button.ico{min-width:48px;min-height:48px}
-.kmh{grid-column:1/-1}
-button.on{background:#15803d;border-color:#15803d;color:#fff}
-button.role{min-height:32px;padding:2px 8px;font-size:13px;font-weight:600}
-.step .name{min-width:110px}
-@media (max-width:600px){
- body{font-size:16px}
- main{padding:10px 8px calc(84px + env(safe-area-inset-bottom))}
- h1{font-size:19px}
- input,select,button{font-size:16px;min-height:44px}
- input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:-4px}
- button{touch-action:manipulation}
- .card,details{padding:12px}
- #presets{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}
- #presets button{flex:none}
- button.ico{min-width:44px}
- .step{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0}
- .step .name{width:auto}
- .step .hint{grid-row:1;grid-column:2;text-align:right}
- .step .dur{grid-column:1/-1;display:flex;align-items:center;gap:6px}
- .step .dur input{flex:1;width:0}
- .step select{grid-column:1;width:100%}
- .step .tgt{grid-column:2}
- .step .tgt input{width:70px}
- #lib .step{display:flex}
- #bar{display:flex;gap:10px;align-items:center;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
-}
+.item{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.item span:first-child{min-width:0;overflow-wrap:anywhere}
+.item small{display:block;color:var(--mut)}
+pre{white-space:pre-wrap;font-size:12px;background:var(--bg);padding:10px;border-radius:10px}
+#bar{display:flex;justify-content:center;gap:16px;align-items:center;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+#bar .hint{font-size:15px}
 </style>
 </head>
 <body>
 <main>
-<div class="row" style="margin-bottom:12px"><h1 style="margin:0">Rad-Workout-Builder</h1><button class="right" id="theme"></button></div>
-
-<div class="card">
-<div class="row"><label for="profile">Profil</label><select id="profile"></select>
-<button class="right" id="undo" disabled>↶ Rückgängig</button></div>
-<div id="adapt" hidden style="margin-top:10px"><p class="warn" id="adaptText" style="margin:0 0 8px"></p><button id="adaptBtn" class="pri"></button></div>
+<header><h1>Rad-Workout-Builder</h1><button id="theme"></button></header>
+<div class="seg" id="profile" role="group" aria-label="Profil">
+<button data-p="0">Leistung</button><button data-p="1">Geschwindigkeit/HF</button>
 </div>
 
-<details id="settings">
-<summary>Einstellungen dieses Profils</summary>
-<div class="row" style="margin-top:8px"><label>Name <input type="text" id="pname" style="width:180px"></label>
-<label>Training nach <select id="mode"><option value="watt">Watt (mit Wattmesser)</option><option value="mix">Puls und/oder Geschwindigkeit</option></select></label></div>
+<details class="card" id="settings">
+<summary>Einstellungen</summary>
+<div class="sep">
 <label class="f" for="key">API-Schlüssel von intervals.icu (Settings → Developer Settings)</label>
 <input type="password" id="key" autocomplete="off">
-<div class="row" style="margin-top:8px">
-<label>FTP <input type="number" id="ftp"> W</label>
-<label>Indoor-FTP <input type="number" id="iftp"> W</label>
-<label>Schwellen-HF (LTHR) <input type="number" id="lthr"></label>
-<label>Geschwindigkeit locker <input type="number" id="vg" step="0.5"> km/h</label>
-<label>Geschwindigkeit hart <input type="number" id="vt" step="0.5"> km/h</label>
+<div class="fields">
+<label class="only-watt">FTP (Watt)<input type="number" id="ftp"></label>
+<label class="only-watt">Indoor-FTP (Watt)<input type="number" id="iftp"></label>
+<label class="only-mix">Schwellen-HF (LTHR)<input type="number" id="lthr"></label>
+<label class="only-mix">Locker (km/h)<input type="number" id="vg" step="0.5"></label>
+<label class="only-mix">Hart (km/h)<input type="number" id="vt" step="0.5"></label>
+</div>
 <button id="load">Werte aus intervals.icu holen</button>
-</div>
-<p class="hint">Einmalig nötig: In intervals.icu unter Settings Garmin verbinden und „Upload planned workouts“ aktivieren. Der Schlüssel wird nur in diesem Browser gespeichert.</p>
-<p class="hint">LTHR: 30 Minuten so hart wie gleichmäßig möglich fahren; der Durchschnittspuls der letzten 20 Minuten ist die LTHR.<br>„Geschwindigkeit locker“ und „Geschwindigkeit hart“: deine üblichen km/h auf der Rolle beim lockeren Treten und in kurzen harten Intervallen. Mit Geschwindigkeitssensor und immer gleicher Widerstandsstufe.</p>
 <div id="setmsg"></div>
+<p class="hint">Einmalig: In intervals.icu unter Settings Garmin verbinden und „Upload planned workouts“ aktivieren. Der Schlüssel bleibt in diesem Browser.</p>
+<p class="hint only-mix"><b>LTHR</b> (Lactate Threshold Heart Rate, Schwellen-Herzfrequenz) ist ungefähr der höchste Puls, den du bei gleichmäßiger, harter Belastung etwa eine Stunde halten kannst.<br>
+<b>Test:</b> 10–15 Minuten einfahren, dann 30 Minuten so hart wie gleichmäßig möglich. Der Durchschnittspuls der letzten 20 Minuten ist deine LTHR. Bei Herz-Kreislauf-Problemen, Beschwerden oder längerer Pause vorher ärztlich abklären.</p>
+<p class="hint only-mix">„Locker“ und „Hart“ sind deine km/h auf der Rolle bei lockerem Treten und kurzen harten Intervallen, mit Geschwindigkeitssensor und gleicher Widerstandsstufe.</p>
+</div>
 </details>
+<p class="warn only-mix" id="need"></p>
 
+<h2><i>1</i>Workout</h2>
 <div class="card">
-<label class="f" for="name" style="margin-top:0">Name</label>
+<label class="f" for="name">Name</label>
 <input type="text" id="name">
-<p style="margin:10px 0 0"><label><input type="checkbox" id="indoor"> Indoor-Training (mit Indoor-FTP rechnen)</label></p>
-<label class="f">Vorlage</label>
-<div class="row" id="presets"></div>
+<p class="only-watt" style="margin:10px 0 0"><label><input type="checkbox" id="indoor"> Indoor-Training (mit Indoor-FTP)</label></p>
+<div class="sep"><h3>Vorlage</h3><div id="presets"></div></div>
 </div>
 
+<h2><i>2</i>Anpassen</h2>
 <div class="card">
-<h2>Tagesform</h2>
+<h3>Tagesform</h3>
 <div class="quick"><button id="formDown">erschöpft</button><button id="formZero">normal</button><button id="formUp">erholt</button></div>
-<p class="hint">Erschöpft: Watt −10 %, Geschwindigkeit −2 km/h. Erholt: Watt +5 %, Geschwindigkeit +1 km/h. Puls ändert sich um wenige Schläge. Ein- und Ausfahren bleiben gleich.</p>
-<h2 style="margin-top:14px">Wenig Zeit?</h2>
+<p class="hint only-watt">Erschöpft −10 %, erholt +5 %. Ein- und Ausfahren bleiben gleich.</p>
+<p class="hint only-mix">Erschöpft −2 km/h, erholt +1 km/h, Puls wenige Schläge. Ein- und Ausfahren bleiben gleich.</p>
+<div class="sep"><h3>Steigerung</h3>
+<button class="wide" id="next">Nächste Stufe erzeugen</button>
+<p class="hint">Kurze Intervalle bekommen mehr Wiederholungen, lange (ab 10 min) je 2 Minuten mehr. Die Zielwerte bleiben gleich.</p>
+<div id="nextmsg" role="status"></div></div>
+<div class="sep"><h3>Wenig Zeit?</h3>
 <div class="quick" id="times"><button data-min="full">voll</button><button data-min="30">30 min</button><button data-min="45">45 min</button><button data-min="60">60 min</button><button data-min="0">Andere …</button></div>
-<div id="fitmsg" role="status"></div>
+<div id="fitmsg" role="status"></div></div>
 </div>
 
+<h2><i>3</i>Ablauf<button class="right" id="undo" disabled>↶ Rückgängig</button></h2>
 <div class="card"><div id="chart"></div><div id="total" class="hint"></div></div>
-
 <div id="blocks"></div>
-<div class="row" style="margin-bottom:12px">
-<button id="addInt" class="pri">+ Intervallblock</button>
-<button id="addStep">+ Einzelschritt</button>
-</div>
+<div class="add"><button id="addInt" class="pri">+ Intervallblock</button><button id="addStep">+ Einzelschritt</button></div>
 
+<h2><i>4</i>An Garmin senden</h2>
 <div class="card" id="sendcard">
-<h2>An Garmin senden</h2>
-<div class="row">
-<input type="date" id="date" aria-label="Datum">
-<button class="pri" id="send">Senden</button>
-<button id="fit">FIT-Datei speichern</button>
-</div>
+<label class="f" for="date">Datum</label>
+<input type="date" id="date">
+<div class="row" style="margin-top:10px"><button class="pri" id="send">Senden</button><button id="fit">FIT-Datei speichern</button></div>
 <div id="msg" role="status"></div>
 </div>
 
+<h2><i>5</i>Meine Workouts</h2>
 <div class="card">
-<h2>Meine Workouts</h2>
-<div class="row"><button id="save">Aktuelles speichern</button><button id="exp">Sichern (Datei)</button><button id="impBtn">Laden (Datei)</button><input type="file" id="imp" accept=".json" hidden></div>
-<div id="lib"></div>
+<div class="quick"><button id="save">Speichern</button><button id="exp">Sichern (Datei)</button><button id="impBtn">Laden (Datei)</button></div><input type="file" id="imp" accept=".json" hidden>
+<div id="lib" style="margin-top:12px"></div>
 </div>
 
-<details><summary>Text, der an intervals.icu geht</summary><pre id="preview"></pre></details>
+<details class="card"><summary>Text, der an intervals.icu geht</summary><pre id="preview"></pre></details>
 </main>
-<div id="bar"><span id="barTotal" class="hint"></span><button class="pri right" id="barSend">An Garmin senden</button></div>
+<div id="bar"><span id="barTotal" class="hint"></span><button class="pri" id="barSend">An Garmin senden</button></div>
 
 <script>
 "use strict";
@@ -165,17 +194,22 @@ const PRESETS={
  'Leer':[]
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
-let cur=store.get('wb.current',null)||{id:uid(),name:'4×4 min VO2max',blocks:clone(PRESETS['4×4 min VO2max']),indoor:true};
-if(!store.get('wb.indoorDefault',false)){cur.indoor=true;store.set('wb.indoorDefault',true)}
 const blank=(name,mode)=>({name,mode,key:'',ftp:'',iftp:'',lthr:'',vt:'',vg:''});
-const P=store.get('wb.profiles',null)||{active:0,list:[{...blank('Profil 1','watt'),...store.get('wb.cfg',{})},blank('Profil 2','mix')]};
-P.list.forEach(p=>{if(p.mode==='hr'||p.mode==='speed')p.mode='mix';p.vg??=''});
-let cfg=P.list[P.active];
+const P=store.get('wb.profiles',null)||{active:0,list:[{...blank('','watt'),...store.get('wb.cfg',{})},blank('','mix')]};
+P.list.forEach(x=>{if(x.mode==='hr'||x.mode==='speed')x.mode='mix';x.vg??=''});
+if(P.list[0].mode==='mix'&&P.list[1].mode==='watt'){P.list.reverse();P.active=1-P.active}
+Object.assign(P.list[0],{name:'Leistung',mode:'watt'});Object.assign(P.list[1],{name:'Geschwindigkeit/HF',mode:'mix'});
+let cfg=P.list[P.active],cur;
 const saveP=()=>store.set('wb.profiles',P);
-
+const curKey=()=>'wb.current.'+P.active;
+function loadCur(){
+ cur=store.get(curKey(),null)||(store.get('wb.migrated',false)?null:store.get('wb.current',null))||{id:uid(),name:'4×4 min VO2max',blocks:clone(PRESETS['4×4 min VO2max']),indoor:true};
+ store.set('wb.migrated',true);
+}
 const roleOf=(b,s,i)=>b.kind==='int'?(s.r||(i?'rec':'work')):b.kind;
 const KIND={warm:'Aufwärmen',int:'Intervalle',easy:'Schritt',cool:'Ausfahren'};
 const UNITS={pct:'% FTP',watt:'Watt',hr:'Puls (bpm)',speed:'km/h',open:'ohne Vorgabe'};
+const TYPES={watt:['pct','watt','open'],mix:['hr','speed','open']};
 const DEF={pct:[65,75],watt:[150,180],hr:[130,145],speed:[28,32],open:['','']};
 
 const ftp=()=>Number(cur.indoor?cfg.iftp:cfg.ftp);
@@ -204,8 +238,8 @@ function problems(){
 const HRMAP=[[0,35],[40,55],[55,68],[75,83],[90,94],[105,105],[120,108],[200,112]];
 const lerp=(x,m,i,o)=>{let k=1;while(k<m.length-1&&x>m[k][i])k++;const a=m[k-1],b=m[k];return a[o]+(x-a[i])/(b[i]-a[i])*(b[o]-a[o])};
 const FAMILY={watt:['pct','watt'],mix:['hr','speed']};
-const WORD={watt:'Watt',mix:'Puls/Geschwindigkeit'};
-const hrOf=pct=>{const l=Number(cfg.lthr);return l>0?Math.round(lerp(pct,HRMAP,0,1)*l/100):null};
+const lthr=()=>Number(cfg.lthr)||Number((P.list.find(x=>Number(x.lthr)>0)||{}).lthr)||0;
+const hrOf=pct=>{const l=lthr();return l>0?Math.round(lerp(pct,HRMAP,0,1)*l/100):null};
 const myV=role=>Number(role==='work'?cfg.vt:cfg.vg)||0;
 const anyFtp=()=>ftp()||Number((P.list.find(p=>Number(p.ftp)>0)||{}).ftp)||0;
 function asPct(s,role){
@@ -213,29 +247,31 @@ function asPct(s,role){
  const[a,b]=range(s);
  if(s.type==='pct')return[a,b];
  if(s.type==='watt'){const f=anyFtp();return f?[a/f*100,b/f*100]:null}
- if(s.type==='hr'){const l=Number(cfg.lthr);return l>0?[a,b].map(v=>lerp(v/l*100,HRMAP,1,0)):null}
+ if(s.type==='hr'){const l=lthr();return l>0?[a,b].map(v=>lerp(v/l*100,HRMAP,1,0)):null}
  return s.from||null;
 }
 function convertStep(s,role,mode){
- const back=s.type==='open'&&s.from&&(mode==='watt'||myV(role)>0);
- if(!back&&(s.type==='open'||FAMILY[mode].includes(s.type)))return true;
- if(mode==='watt'){const q=asPct(s,role)||(s.type==='speed'?(role==='work'?[105,115]:[50,60]):null);
-  if(!q)return false;s.type='pct';[s.lo,s.hi]=q.map(Math.round);delete s.from;delete s.kmh;return true}
- const q=asPct(s,role);if(!q)return false;
+ const back=s.type==='open'&&s.from&&(mode==='watt'||myV(role)>0||(Number(cfg.lthr)>0&&s.sec>90));
+ if(!back&&(s.type==='open'||FAMILY[mode].includes(s.type)))return;
+ const q=asPct(s,role)||(role==='work'?[105,115]:[50,60]);
+ if(mode==='watt'){s.type='pct';[s.lo,s.hi]=q.map(Math.round);delete s.from;delete s.kmh;return}
  const l=Number(cfg.lthr)>0,v=myV(role),short=s.sec<=90;
- // Puls reagiert zu träge für kurze Abschnitte: dort festes Geschwindigkeit, sonst nach Gefühl
+ // Puls reagiert zu träge für kurze Abschnitte: dort feste Geschwindigkeit, sonst nach Gefühl
  if(v&&(short||!l)){s.type='speed';s.lo=v;s.hi='';s.from=q.map(Math.round)}
- else if(short){s.type='open';s.lo=s.hi='';s.from=q.map(Math.round)}
- else if(l){s.type='hr';[s.lo,s.hi]=q.map(hrOf);delete s.from}
- else return false;
- return true;
+ else if(l&&!short){s.type='hr';[s.lo,s.hi]=q.map(hrOf);s.lo=Math.min(s.lo,s.hi-6);delete s.from}
+ else{s.type='open';s.lo=s.hi='';s.from=q.map(Math.round)}
 }
+// Passt Zielwerte an das Profil an (Geschwindigkeit/HF enthält nie Watt)
 function convert(blocks,mode){
- const out=clone(blocks);let ok=true;
- for(const b of out)b.steps.forEach((s,i)=>{if(!convertStep(s,roleOf(b,s,i),mode))ok=false});
- return ok?out:null;
+ const out=clone(blocks);
+ for(const b of out)b.steps.forEach((s,i)=>convertStep(s,roleOf(b,s,i),mode));
+ return out;
 }
-const needs=()=>cur.blocks.some(b=>b.steps.some((s,i)=>s.type==='open'?s.from&&(cfg.mode==='watt'||myV(roleOf(b,s,i))>0):!FAMILY[cfg.mode].includes(s.type)));
+function normalize(){
+ const before=JSON.stringify(cur.blocks);
+ cur.blocks=convert(cur.blocks,cfg.mode);if(cur.full)cur.full=convert(cur.full,cfg.mode);
+ return before!==JSON.stringify(cur.blocks);
+}
 
 /* ---------- Tagesform: Watt in %, Geschwindigkeit in festen km/h ---------- */
 function adj(s,role){
@@ -251,7 +287,7 @@ function adj(s,role){
 // Optionales Geschwindigkeit zusätzlich zum Puls, als Hinweis am Schritt
 const note=s=>cfg.mode==='mix'&&s.type==='hr'&&s.kmh>0?s.kmh+' km/h':null;
 const span=v=>v[0]===v[1]?`${v[0]}`:`${v[0]}-${v[1]}`;
-const fitted=blocks=>convert(blocks,cfg.mode)||clone(blocks);
+const fitted=blocks=>convert(blocks,cfg.mode);
 
 /* ---------- intervals.icu-Text ---------- */
 function targetText(s){
@@ -325,41 +361,57 @@ function fitBytes(){
 
 /* ---------- Oberfläche ---------- */
 function stepHTML(b,bi,s,si){
- const label=b.kind==='int'?(roleOf(b,s,si)==='work'?'Belastung':'Erholung'):KIND[b.kind];
+ const role=roleOf(b,s,si),int=b.kind==='int',label=int?(role==='work'?'Belastung':'Erholung'):KIND[b.kind];
  const at=`data-b="${bi}" data-s="${si}"`;
- const name=b.kind==='int'?`<span class="name"><button class="role" data-act="role" ${at} title="Belastung oder Erholung">${label}</button>${b.steps.length>1?` <button class="ico" data-act="rmstep" ${at} aria-label="Schritt entfernen">✕</button>`:''}</span>`:`<span class="name">${label}</span>`;
- return`<div class="step">${name}
- <span class="dur"><input type="number" min="0" inputmode="numeric" ${at} data-f="min" value="${Math.floor(s.sec/60)}" aria-label="${label} Minuten"> min
- <input type="number" min="0" max="59" inputmode="numeric" ${at} data-f="s" value="${s.sec%60}" aria-label="${label} Sekunden"> s</span>
- <select ${at} data-f="type" aria-label="${label} Vorgabe">${Object.entries(UNITS).map(([k,v])=>`<option value="${k}"${k===s.type?' selected':''}>${v}</option>`).join('')}</select>
- ${s.type==='open'?'':`<span class="tgt"><input type="number" min="0" inputmode="decimal" ${at} data-f="lo" value="${esc(s.lo)}" aria-label="${label} von"> – <input type="number" min="0" inputmode="decimal" ${at} data-f="hi" value="${esc(s.hi)}" aria-label="${label} bis"></span>`}
- ${s.type==='hr'&&cfg.mode==='mix'?`<label class="kmh">zusätzlich Geschwindigkeit <input type="number" min="0" step="0.5" inputmode="decimal" ${at} data-f="kmh" value="${esc(s.kmh??'')}"> km/h</label>`:''}
- <span class="hint" id="h${bi}-${si}"></span>
- <div class="quick">${(d=>`<button data-act="time" data-d="${-d}" ${at}>−${d<60?d+' s':d/60+' min'}</button><button data-act="time" data-d="${d}" ${at}>+${d<60?d+' s':d/60+' min'}</button>`)(s.sec>=600?300:30)}${s.type==='open'?'':(d=>`<button data-act="val" data-d="${-d}" ${at}>Ziel −${d}</button><button data-act="val" data-d="${d}" ${at}>Ziel +${d}</button>`)(s.type==='speed'?1:5)}</div></div>`;
+ const inp=(f,v,l,extra='')=>`<input type="number" min="0" inputmode="decimal" ${at} data-f="${f}" value="${esc(v)}" aria-label="${label} ${l}" ${extra}>`;
+ const btn=(act,d,text)=>`<button data-act="${act}" data-d="${d}" ${at}>${text}</button>`;
+ const td=s.sec>=600?300:30,tl=td<60?td+' s':td/60+' min',vd=s.type==='speed'?1:5;
+ const types=TYPES[cfg.mode];
+ return`<div class="step ${int?role:''}">
+ <div class="shead">${int?`<button class="role" data-act="role" ${at} title="Belastung oder Erholung">${label}</button>`:`<b>${label}</b>`}<span class="hint" id="h${bi}-${si}"></span>${int&&b.steps.length>1?`<button class="ico" data-act="rmstep" ${at} aria-label="Schritt entfernen">✕</button>`:''}</div>
+ <span class="lab">Dauer</span>
+ <div class="stepper">${btn('time',-td,'−'+tl)}<span class="pair">${inp('min',Math.floor(s.sec/60),'Minuten')}min${inp('s',s.sec%60,'Sekunden','max="59"')}s</span>${btn('time',td,'+'+tl)}</div>
+ <span class="lab">Ziel</span>
+ <select ${at} data-f="type" aria-label="${label} Vorgabe">${types.map(k=>`<option value="${k}"${k===s.type?' selected':''}>${UNITS[k]}</option>`).join('')}</select>
+ ${s.type==='open'?'':`<div class="stepper" style="margin-top:6px">${btn('val',-vd,'−'+vd)}<span class="pair">${inp('lo',s.lo,'von')}–${inp('hi',s.hi,'bis','placeholder="bis"')}</span>${btn('val',vd,'+'+vd)}</div>`}
+ ${s.type==='hr'?`<span class="lab">Zusätzlich Geschwindigkeit (optional)</span><div class="pair" style="justify-content:flex-start">${inp('kmh',s.kmh??'','Geschwindigkeit','step="0.5"')}km/h</div>`:''}
+ </div>`;
+}
+// aufgeklappte Blöcke (nur Ansicht, wird nicht gespeichert)
+let open=[];
+function summary(b){
+ const parts=b.steps.map((o,i)=>{
+  const s=adj(o,roleOf(b,o,i));
+  const d=s.sec%60?(s.sec<120?s.sec+' s':Math.floor(s.sec/60)+':'+String(s.sec%60).padStart(2,'0')+' min'):s.sec/60+' min';
+  let t='frei';
+  if(s.type!=='open'){const[a,z]=range(s);t=(a===z?a:a+'–'+z)+({pct:' %',watt:' W',hr:' bpm',speed:' km/h'})[s.type]}
+  return d+' '+t});
+ return b.kind==='int'?`${b.reps} × (${parts.join(' · ')})`:parts.join(' · ');
 }
 function render(){
  $('name').value=cur.name;$('indoor').checked=!!cur.indoor;
- $('blocks').innerHTML=cur.blocks.map((b,bi)=>`<div class="card${b.kind==='int'?' block':''}">
- <div class="row"><h2 style="margin:0">${KIND[b.kind]}</h2>
- ${b.kind==='int'?`<span class="row"><button class="ico" data-act="minus" data-b="${bi}" aria-label="weniger">−</button><input type="number" min="1" max="100" data-b="${bi}" data-f="reps" value="${b.reps}" aria-label="Wiederholungen"><button class="ico" data-act="plus" data-b="${bi}" aria-label="mehr">+</button> ×</span>`:''}
- <span class="right row"><button class="ico" data-act="up" data-b="${bi}" aria-label="nach oben">↑</button><button class="ico" data-act="down" data-b="${bi}" aria-label="nach unten">↓</button><button class="ico" data-act="copy" data-b="${bi}" aria-label="duplizieren">⧉</button><button class="ico" data-act="del" data-b="${bi}" aria-label="löschen">✕</button></span></div>
- ${b.steps.map((s,si)=>stepHTML(b,bi,s,si)).join('')}
- ${b.kind==='int'?`<button data-act="addstep" data-b="${bi}">+ Schritt im Block</button>`:''}</div>`).join('');
+ $('blocks').innerHTML=cur.blocks.map((b,bi)=>{
+  const bt=(act,t,l)=>`<button data-act="${act}" data-b="${bi}" aria-label="${l}" title="${l}">${t}</button>`;
+  const o=open.includes(bi);
+  return`<div class="card blk ${b.kind}${o?' open':''}">
+  <button class="bhead" data-act="toggle" data-b="${bi}" aria-expanded="${o}"><span><b>${KIND[b.kind]}</b><small id="sum${bi}"></small></span><i aria-hidden="true">${o?'▴':'▾'}</i></button>
+  <div class="bbody"${o?'':' hidden'}>${b.kind==='int'?`<div class="reps"><span>Wiederholungen</span>${bt('minus','−','weniger')}<input type="number" min="1" max="100" data-b="${bi}" data-f="reps" value="${b.reps}" aria-label="Wiederholungen">${bt('plus','+','mehr')}</div>`:''}${b.steps.map((s,si)=>stepHTML(b,bi,s,si)).join('')}
+  <div class="bfoot">${b.kind==='int'?`<button data-act="addstep" data-b="${bi}">+ Schritt</button>`:''}<span class="right row">${bt('up','↑','nach oben')}${bt('down','↓','nach unten')}${bt('copy','⧉','duplizieren')}${bt('del','✕','Block löschen')}</span></div></div></div>`}).join('');
  update();
 }
 function intensity(s){
  if(s.type==='open'&&!s.from)return s.role==='work'?1.15:.55;
  const q=asPct(s,s.role);return q?(q[0]+q[1])/200:null;
 }
-const hist=[];let last=JSON.stringify(cur),lastKey='',lastAt=0;
+const hist=[];let last='',lastKey='',lastAt=0;
 function track(){
  const now=JSON.stringify(cur);if(now===last)return;
  const el=document.activeElement,key=el&&el.tagName==='INPUT'?el.id+el.dataset.b+el.dataset.s+el.dataset.f:'';
  if(!(key&&key===lastKey&&Date.now()-lastAt<1500)){hist.push(last);if(hist.length>50)hist.shift()}
  last=now;lastKey=key;lastAt=Date.now();$('undo').disabled=!hist.length;
- store.set('wb.current',cur);
+ store.set(curKey(),cur);
 }
-$('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();cur=JSON.parse(last);lastKey='';store.set('wb.current',cur);$('undo').disabled=!hist.length;say('');render()};
+$('undo').onclick=()=>{if(!hist.length)return;last=hist.pop();cur=JSON.parse(last);lastKey='';store.set(curKey(),cur);$('undo').disabled=!hist.length;say('');render()};
 function mark(){
  const f=cur.form||0,on=(el,v)=>{el.classList.toggle('on',v);el.setAttribute('aria-pressed',v)};
  on($('formDown'),f<0);on($('formZero'),!f);on($('formUp'),f>0);
@@ -367,7 +419,7 @@ function mark(){
  for(const b of $('times').children){const m=b.dataset.min;on(b,m==='full'?!l:m==='0'?custom:Number(m)===l);if(m==='0')b.textContent=custom?l+' min':'Andere …'}
 }
 // Von Hand geändert: der sichtbare Stand ist ab jetzt das volle Workout
-const unlimit=()=>{delete cur.full;delete cur.limit;say('','','fitmsg')};
+const unlimit=()=>{delete cur.full;delete cur.limit;say('','','fitmsg');say('','','nextmsg')};
 function update(){
  cur.blocks.forEach((b,bi)=>b.steps.forEach((s,si)=>{
   const f=ftp(),l=Number(cfg.lthr),role=roleOf(b,s,si),x=adj(s,role),h=[];
@@ -379,18 +431,17 @@ function update(){
   else if(role==='work')h.push('nach Gefühl: hart');
   const el=$(`h${bi}-${si}`);if(el)el.textContent=h.join(' · ');
  }));
+ cur.blocks.forEach((b,i)=>{const el=$('sum'+i);if(el)el.textContent=summary(b)});
  const all=flat(),tot=all.reduce((a,s)=>a+s.sec,0),ints=all.map(intensity);let x=0;
  $('chart').innerHTML=tot?`<svg viewBox="0 0 1000 120" preserveAspectRatio="none" role="img" aria-label="Verlauf des Workouts">${all.map((s,n)=>{const w=s.sec/tot*1000,i=Math.min(ints[n]??(s.role==='work'?1:.6),1.5),h=Math.max(8,i/1.5*118),c=ints[n]===null?(s.role==='work'?'#d64545':'#8fb8de'):(s.type==='open'&&s.role!=='work')?'#98a2b3':i<.6?'#8fb8de':i<.76?'#4caf7a':i<.9?'#e3b23c':i<1.05?'#e8772e':'#d64545';const r=`<rect x="${x}" y="${120-h}" width="${Math.max(w-1,.8)}" height="${h}" fill="${c}"/>`;x+=w;return r}).join('')}</svg>`:'';
  const work=all.filter(s=>s.role==='work').reduce((a,s)=>a+s.sec,0);
  let load='';
- if(tot&&ints.every(i=>i!==null&&isFinite(i))){const IF=Math.sqrt(all.reduce((a,s,n)=>a+s.sec*ints[n]**2,0)/tot);load=` · geschätzt: Intensität ${Math.round(IF*100)} %, TSS ${Math.round(tot/36*IF*IF)}`}
+ if(cfg.mode==='watt'&&tot&&ints.every(i=>i!==null&&isFinite(i))){const IF=Math.sqrt(all.reduce((a,s,n)=>a+s.sec*ints[n]**2,0)/tot);load=` · geschätzt: Intensität ${Math.round(IF*100)} %, TSS ${Math.round(tot/36*IF*IF)}`}
  $('total').textContent=`Gesamt ${fmtDur(tot)}`+(work?` · davon Belastung ${fmtDur(work)}`:'')+load;
  $('barTotal').textContent='Gesamt '+fmtDur(tot);
  mark();
- $('adapt').hidden=!needs();
- if(needs()){const ok=!!convert(cur.blocks,cfg.mode);
-  $('adaptText').textContent=ok?`${cfg.name} trainiert nach ${WORD[cfg.mode]}. Dieses Workout hat andere Zielwerte. Die Umrechnung ist eine Näherung.`:`Zum Umrechnen auf ${WORD[cfg.mode]} fehlen Werte. Bitte LTHR bzw. Schwellentempo (und bei Watt die FTP) in den Einstellungen eintragen.`;
-  $('adaptBtn').textContent=`Auf ${WORD[cfg.mode]} umstellen`;$('adaptBtn').hidden=!ok}
+const miss=[!(Number(cfg.lthr)>0)&&'LTHR',!(Number(cfg.vg)>0)&&'„Locker“',!(Number(cfg.vt)>0)&&'„Hart“'].filter(Boolean);
+ $('need').textContent=miss.length?'Bitte in den Einstellungen eintragen: '+miss.join(', ')+'. Erst dann haben die Vorlagen alle Zielwerte.':'';
  $('preview').textContent=toText();
  track();
 }
@@ -408,7 +459,12 @@ $('blocks').addEventListener('input',e=>{
  say('');update();
 });
 $('blocks').addEventListener('click',e=>{
- const t=e.target.closest('[data-act]');if(!t)return;unlimit();const i=Number(t.dataset.b),a=t.dataset.act,B=cur.blocks;
+ const t=e.target.closest('[data-act]');if(!t)return;const i=Number(t.dataset.b),a=t.dataset.act,B=cur.blocks;
+ if(a==='toggle'){open=open.includes(i)?open.filter(x=>x!==i):[...open,i];render();document.querySelector(`[data-act=toggle][data-b="${i}"]`).focus({preventScroll:true});return}
+ unlimit();
+ if(a==='del')open=open.filter(x=>x!==i).map(x=>x>i?x-1:x);
+ if(a==='copy')open=[...open.map(x=>x>i?x+1:x),i+1];
+ if((a==='up'&&i>0)||(a==='down'&&i<B.length-1)){const j=a==='up'?i-1:i+1;open=open.map(x=>x===i?j:x===j?i:x)}
  const si=Number(t.dataset.s);
  if(a==='role')B[i].steps[si].r=roleOf(B[i],B[i].steps[si],si)==='work'?'rec':'work';
  if(a==='rmstep'){B[i].steps.forEach((s,n)=>s.r=roleOf(B[i],s,n));B[i].steps.splice(si,1)}
@@ -423,7 +479,7 @@ $('blocks').addEventListener('click',e=>{
  if(a==='down'&&i<B.length-1)[B[i+1],B[i]]=[B[i],B[i+1]];
  say('');render();
 });
-function insert(b){unlimit();const i=cur.blocks.findIndex(x=>x.kind==='cool');i<0?cur.blocks.push(b):cur.blocks.splice(i,0,b);render()}
+function insert(b){unlimit();let i=cur.blocks.findIndex(x=>x.kind==='cool');if(i<0)i=cur.blocks.length;cur.blocks.splice(i,0,b);open=[...open.map(x=>x>=i?x+1:x),i];render()}
 $('addInt').onclick=()=>insert(fitted([interval(5,step(180,'pct',105,110),step(120,'pct',50,60))])[0]);
 $('addStep').onclick=()=>insert(fitted([single('easy',step(600,'pct',65,75))])[0]);
 $('indoor').onchange=e=>{cur.indoor=e.target.checked;say('');update()};
@@ -431,24 +487,24 @@ const theme=t=>{document.documentElement.dataset.theme=t;$('theme').textContent=
 theme(store.get('wb.theme','dark'));
 $('theme').onclick=()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark');
 $('name').oninput=e=>{cur.name=e.target.value;track()};
-for(const n of Object.keys(PRESETS)){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{say('','','fitmsg');cur={id:uid(),name:n==='Leer'?'Neues Workout':n,blocks:fitted(PRESETS[n]),indoor:true};say('');render()};$('presets').append(b)}
+for(const n of Object.keys(PRESETS)){const b=document.createElement('button');b.textContent=n;b.onclick=()=>{open=[];say('','','fitmsg');cur={id:uid(),name:n==='Leer'?'Neues Workout':n,blocks:fitted(PRESETS[n]),indoor:true};say('');render()};$('presets').append(b)}
 
 const FIELDS=['key','ftp','iftp','lthr','vt','vg'];
-for(const k of FIELDS)$(k).oninput=e=>{cfg[k]=e.target.value.trim();saveP();update()};
-function showProfile(){
- cfg=P.list[P.active];
- $('profile').innerHTML=P.list.map((p,i)=>`<option value="${i}"${i===P.active?' selected':''}>${esc(p.name)} (${WORD[p.mode]})</option>`).join('');
- for(const k of FIELDS)$(k).value=cfg[k];
- $('pname').value=cfg.name;$('mode').value=cfg.mode;
- $('settings').open=!cfg.key;say('','','setmsg');say('');
+for(const k of FIELDS){
+ $(k).oninput=e=>{cfg[k]=e.target.value.trim();saveP();update()};
+ // erst nach fertiger Eingabe umrechnen
+ if(k!=='key')$(k).onchange=()=>{if(normalize())render()};
 }
-$('profile').onchange=e=>{P.active=Number(e.target.value);saveP();showProfile();render()};
-$('mode').onchange=e=>{cfg.mode=e.target.value;saveP();const o=$('settings').open;showProfile();$('settings').open=o;render()};
-$('pname').onchange=e=>{cfg.name=e.target.value.trim()||'Profil';saveP();const o=$('settings').open;showProfile();$('settings').open=o;update()};
-$('adaptBtn').onclick=()=>{const b=convert(cur.blocks,cfg.mode);if(!b)return;
- unlimit();cur={...cur,id:uid(),name:cur.name.replace(/ \((Watt|Puls|Puls\/Geschwindigkeit)\)$/,'')+` (${WORD[cfg.mode]})`,blocks:b};say('');render()};
-if(cur.form)cur.form=cur.form<0?-10:5;
-showProfile();
+function showProfile(){
+ cfg=P.list[P.active];document.body.dataset.profile=cfg.mode;
+ for(const b of $('profile').children){const sel=Number(b.dataset.p)===P.active;b.classList.toggle('sel',sel);b.setAttribute('aria-pressed',sel)}
+ for(const k of FIELDS)$(k).value=cfg[k];
+ $('settings').open=!cfg.key;say('','','setmsg');say('');say('','','fitmsg');
+ loadCur();if(cur.form)cur.form=cur.form<0?-10:5;normalize();
+ hist.length=0;last=JSON.stringify(cur);$('undo').disabled=true;store.set(curKey(),cur);
+}
+$('profile').onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;P.active=Number(b.dataset.p);saveP();open=[];showProfile();render()};
+saveP();showProfile();
 
 /* ---------- intervals.icu ---------- */
 async function api(path,opt={}){
@@ -467,9 +523,9 @@ $('load').onclick=async()=>{
   const s=(a.sportSettings||[]).find(x=>(x.types||[]).includes('Ride'));
   if(!s)return say('Keine Rad-Einstellungen gefunden. Bitte Werte selbst eintragen.','warn','setmsg');
   const got=[];
-  for(const[k,v,n]of[['ftp',s.ftp,'FTP'],['iftp',s.indoor_ftp,'Indoor-FTP'],['lthr',s.lthr,'LTHR']])if(v){cfg[k]=String(v);$(k).value=v;got.push(n+' '+v)}
-  saveP();render();
-  say(got.length?'Übernommen: '+got.join(', '):'In intervals.icu sind weder FTP noch LTHR hinterlegt.',got.length?'good':'warn','setmsg');
+  for(const[k,v,n]of cfg.mode==='watt'?[['ftp',s.ftp,'FTP'],['iftp',s.indoor_ftp,'Indoor-FTP']]:[['lthr',s.lthr,'LTHR']])if(v){cfg[k]=String(v);$(k).value=v;got.push(n+' '+v)}
+  saveP();normalize();render();
+  say(got.length?'Übernommen: '+got.join(', '):cfg.mode==='watt'?'In intervals.icu ist keine FTP hinterlegt.':'In intervals.icu ist keine LTHR hinterlegt.',got.length?'good':'warn','setmsg');
  }catch(e){say(e.message,'bad','setmsg')}
 };
 const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
@@ -522,6 +578,22 @@ $('times').onclick=e=>{
  cur.full=full;cur.blocks=x.B;cur.limit=m;say('');render();
  say(x.total>m*60?`Kürzer als ${fmtDur(x.total)} geht nicht, ohne Teile zu löschen.`:x.total<m*60&&JSON.stringify(x.B)===JSON.stringify(full)?`Das Workout dauert nur ${fmtDur(x.total)}, es muss nichts gekürzt werden.`:`Gekürzt auf ${fmtDur(x.total)}. „voll“ stellt das Original wieder her.`,x.total>m*60?'warn':'good','fitmsg');
 };
+$('next').onclick=()=>{
+ const B=clone(cur.full||cur.blocks),done=[];
+ for(const b of B.filter(x=>x.kind==='int')){
+  const work=b.steps.filter((s,i)=>roleOf(b,s,i)==='work');
+  if(!work.length)continue;
+  if(work.some(s=>s.sec>=600)){work.forEach(s=>s.sec+=120);done.push('Belastung je 2 min länger')}
+  else{const n=Math.min(100,b.reps+(work.every(s=>s.sec<=60)?2:1));if(n>b.reps){done.push(`${b.reps} → ${n} Wiederholungen`);b.reps=n}}
+ }
+ if(!done.length){const e=B.filter(x=>x.kind==='easy').map(x=>x.steps[0]).sort((a,b)=>b.sec-a.sec)[0];if(e){e.sec+=600;done.push('Grundlagenteil 10 min länger')}}
+ if(!done.length)return say('Hier gibt es nichts zu steigern.','warn','nextmsg');
+ unlimit();
+ const m=cur.name.match(/^(.*) · Stufe (\d+)$/);
+ cur={...cur,id:uid(),name:m?`${m[1]} · Stufe ${Number(m[2])+1}`:`${cur.name} · Stufe 2`,blocks:B};
+ say('');render();
+ say(`${cur.name}: ${[...new Set(done)].join(', ')}. Mit „Speichern“ behältst du die Stufe.`,'good','nextmsg');
+};
 $('barSend').onclick=()=>{$('sendcard').scrollIntoView({behavior:'smooth',block:'center'});if(!$('send').disabled)$('send').click()};
 function download(data,name,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 $('fit').onclick=()=>{
@@ -533,11 +605,11 @@ $('fit').onclick=()=>{
 /* ---------- Bibliothek ---------- */
 function lib(){
  const l=store.get('wb.lib',[]);
- $('lib').innerHTML=l.length?l.map((w,i)=>`<div class="step"><span>${esc(w.name)}</span><span class="right row"><button data-open="${i}">Öffnen</button><button class="ico" data-rm="${i}" aria-label="löschen">✕</button></span></div>`).join(''):'<p class="hint">Noch nichts gespeichert.</p>';
+ $('lib').innerHTML=l.length?l.map((w,i)=>`<div class="item"><span>${esc(w.name)}<small>${w.blocks.some(b=>b.steps.some(s=>s.type==='pct'||s.type==='watt'))?'Leistung':'Geschwindigkeit/HF'}</small></span><span class="right row"><button data-open="${i}">Öffnen</button><button data-rm="${i}" aria-label="löschen">✕</button></span></div>`).join(''):'<p class="hint">Noch nichts gespeichert.</p>';
 }
 $('lib').onclick=e=>{
  const l=store.get('wb.lib',[]),o=e.target.dataset.open,r=e.target.dataset.rm;
- if(o!==undefined){cur=clone(l[o]);delete cur.form;unlimit();say('');render();scrollTo(0,0)}
+ if(o!==undefined){open=[];cur=clone(l[o]);delete cur.form;unlimit();if(normalize())cur.id=uid();say('');render();scrollTo(0,0)}
  if(r!==undefined&&confirm(`„${l[r].name}“ löschen?`)){l.splice(r,1);store.set('wb.lib',l);lib()}
 };
 $('save').onclick=()=>{const l=store.get('wb.lib',[]),i=l.findIndex(w=>w.id===cur.id),w=clone(cur);delete w.form;delete w.full;delete w.limit;i<0?l.push(w):l[i]=w;if(!store.set('wb.lib',l))alert('Speichern in diesem Browser nicht möglich.');lib()};
