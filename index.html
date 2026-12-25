@@ -199,6 +199,7 @@ const P=store.get('wb.profiles',null)||{active:0,list:[{...blank('','watt'),...s
 P.list.forEach(x=>{if(x.mode==='hr'||x.mode==='speed')x.mode='mix';x.vg??=''});
 if(P.list[0].mode==='mix'&&P.list[1].mode==='watt'){P.list.reverse();P.active=1-P.active}
 Object.assign(P.list[0],{name:'Leistung',mode:'watt'});Object.assign(P.list[1],{name:'Geschwindigkeit/HF',mode:'mix'});
+P.active=0; // Start immer im Profil Leistung
 let cfg=P.list[P.active],cur;
 const saveP=()=>store.set('wb.profiles',P);
 const curKey=()=>'wb.current.'+P.active;
@@ -214,7 +215,14 @@ const DEF={pct:[65,75],watt:[150,180],hr:[130,145],speed:[28,32],open:['','']};
 
 const ftp=()=>Number(cur.indoor?cfg.iftp:cfg.ftp);
 const range=s=>{const a=Number(s.lo),b=s.hi===''?a:Number(s.hi);return[Math.min(a,b),Math.max(a,b)]};
-const flat=()=>cur.blocks.flatMap(b=>Array.from({length:b.kind==='int'?b.reps||0:1},()=>b.steps.map((s,i)=>({...adj(s,roleOf(b,s,i)),role:roleOf(b,s,i)}))).flat());
+// Vor dem Ausfahren entfällt die Pause nach dem letzten Intervall
+const lastRound=(b,next)=>{if(b.kind!=='int'||!next||next.kind!=='cool')return null;
+ let n=b.steps.length;while(n>0&&roleOf(b,b.steps[n-1],n-1)==='rec')n--;
+ return n>0&&n<b.steps.length?b.steps.slice(0,n):null};
+// So wird das Workout gefahren (Anzeige, Senden, FIT)
+const outBlocks=(B=cur.blocks)=>B.flatMap((b,i)=>{const last=lastRound(b,B[i+1]);if(!last||!(b.reps>=1))return[b];
+ return[...(b.reps>1?[{...b,reps:b.reps-1}]:[]),{...b,reps:1,steps:last}]});
+const flat=()=>outBlocks().flatMap(b=>Array.from({length:b.kind==='int'?b.reps||0:1},()=>b.steps.map((s,i)=>({...adj(s,roleOf(b,s,i)),role:roleOf(b,s,i)}))).flat());
 const fmtDur=t=>{const h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;return(h?h+'h':'')+(m?m+'m':'')+(s?s+'s':'')||'0s'};
 
 function problems(){
@@ -300,14 +308,14 @@ function targetText(s){
  return'freeride';
 }
 function toText(){
- return cur.blocks.map(b=>{
+ return outBlocks().map(b=>{
   const lines=b.steps.map((s,i)=>{
    const role=roleOf(b,s,i),x=adj(s,role),cue=[];
    if(x.type==='open'&&b.kind==='int')cue.push(role==='work'?'Hart':'Locker');
    if(x.type==='speed')cue.push(span(range(x))+'\u00a0km/h');
    else if(note(x))cue.push(note(x).replace(' ','\u00a0'));
    return`- ${cue.length?cue.join(' ')+' ':''}${fmtDur(x.sec)} ${targetText(x)}`});
-  const head=b.kind==='int'?`${b.reps}x`:{warm:'Warmup',cool:'Cooldown',easy:''}[b.kind];
+  const head=b.kind==='int'?(b.reps>1?`${b.reps}x`:''):{warm:'Warmup',cool:'Cooldown',easy:''}[b.kind];
   return(head?head+'\n':'')+lines.join('\n');
  }).join('\n\n');
 }
@@ -331,7 +339,7 @@ function fitBytes(){
  msg(0,0,[[0,'enum',5],[1,'u16',255],[2,'u16',1],[3,'u32z',now||1],[4,'u32',now]]);
  const steps=[];
  const INT={warm:2,cool:3,easy:0,work:0,rec:4};
- for(const b of cur.blocks){
+ for(const b of outBlocks()){
   const start=steps.length;
   b.steps.forEach((orig,i)=>{
    const role=roleOf(b,orig,i),s=adj(orig,role);
@@ -395,7 +403,7 @@ function render(){
   const o=open.includes(bi);
   return`<div class="card blk ${b.kind}${o?' open':''}">
   <button class="bhead" data-act="toggle" data-b="${bi}" aria-expanded="${o}"><span><b>${KIND[b.kind]}</b><small id="sum${bi}"></small></span><i aria-hidden="true">${o?'▴':'▾'}</i></button>
-  <div class="bbody"${o?'':' hidden'}>${b.kind==='int'?`<div class="reps"><span>Wiederholungen</span>${bt('minus','−','weniger')}<input type="number" min="1" max="100" data-b="${bi}" data-f="reps" value="${b.reps}" aria-label="Wiederholungen">${bt('plus','+','mehr')}</div>`:''}${b.steps.map((s,si)=>stepHTML(b,bi,s,si)).join('')}
+  <div class="bbody"${o?'':' hidden'}>${b.kind==='int'?`<div class="reps"><span>Wiederholungen</span>${bt('minus','−','weniger')}<input type="number" min="1" max="100" data-b="${bi}" data-f="reps" value="${b.reps}" aria-label="Wiederholungen">${bt('plus','+','mehr')}</div>`:''}${b.steps.map((s,si)=>stepHTML(b,bi,s,si)).join('')}${lastRound(b,cur.blocks[bi+1])?'<p class="hint" style="margin:0 0 10px">Nach dem letzten Intervall folgt ohne Pause das Ausfahren.</p>':''}
   <div class="bfoot">${b.kind==='int'?`<button data-act="addstep" data-b="${bi}">+ Schritt</button>`:''}<span class="right row">${bt('up','↑','nach oben')}${bt('down','↓','nach unten')}${bt('copy','⧉','duplizieren')}${bt('del','✕','Block löschen')}</span></div></div></div>`}).join('');
  update();
 }
@@ -562,7 +570,7 @@ $('formDown').onclick=()=>setForm(-10);$('formUp').onclick=()=>setForm(5);$('for
 // Reihenfolge: lockere Teile, Ein-/Ausfahren, Wiederholungen, zuletzt Notkürzung
 function shorten(min){
  const B=clone(cur.full||cur.blocks),T=min*60;
- const len=b=>(b.kind==='int'?b.reps:1)*b.steps.reduce((a,s)=>a+s.sec,0),tot=()=>B.reduce((a,b)=>a+len(b),0);
+ const len=b=>(b.kind==='int'?b.reps:1)*b.steps.reduce((a,s)=>a+s.sec,0),tot=()=>outBlocks(B).reduce((a,b)=>a+len(b),0);
  const trim=(kind,floor)=>{for(const b of B.filter(x=>x.kind===kind))for(const s of b.steps){const ex=tot()-T;if(ex<=0)return;s.sec-=Math.min(Math.ceil(ex/30)*30,Math.max(0,s.sec-floor))}};
  const reps=low=>{while(tot()>T){const c=B.filter(b=>b.kind==='int'&&b.reps>low).sort((x,y)=>len(y)-len(x))[0];if(!c)return;c.reps--}};
  trim('easy',300);trim('warm',480);trim('cool',300);reps(2);trim('warm',300);trim('cool',180);reps(1);trim('easy',60);
